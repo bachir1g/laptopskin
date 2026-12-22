@@ -1,0 +1,471 @@
+// Original artwork library for Lamsa.
+// Every design is generated from code as an original vector composition - no
+// third-party or copyrighted artwork is used. Stored as SVG in the database.
+
+export type DesignSeed = {
+  slug: string;
+  titleFr: string;
+  titleAr: string;
+  titleEn: string;
+  category: string;
+  palette: string[];
+  tags: string[];
+  svg: string;
+  popularity: number;
+  basePrice: number;
+  featured?: boolean;
+};
+
+const W = 1200;
+const H = 800;
+
+function doc(bg: string, defs: string, body: string): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${bg}"/><defs>${defs}</defs>${body}</svg>`;
+}
+
+function lg(id: string, stops: [number, string, number?][], x2 = 1, y2 = 1): string {
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}">${stops
+    .map(([o, c, op]) => `<stop offset="${o}" stop-color="${c}"${op !== undefined ? ` stop-opacity="${op}"` : ""}/>`)
+    .join("")}</linearGradient>`;
+}
+
+function rg(id: string, stops: [number, string, number?][], cx = 0.5, cy = 0.5): string {
+  return `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="0.75">${stops
+    .map(([o, c, op]) => `<stop offset="${o}" stop-color="${c}"${op !== undefined ? ` stop-opacity="${op}"` : ""}/>`)
+    .join("")}</radialGradient>`;
+}
+
+function rng(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+}
+
+// ---------------------------------------------------------------------------
+// 1. Monolith - minimal
+const monolith = doc(
+  "#F2EFE6",
+  lg("mono", [[0, "#141414"], [1, "#2B2B2B"]]),
+  `<rect x="150" y="120" width="420" height="560" rx="18" fill="url(#mono)"/>
+   <rect x="620" y="120" width="14" height="560" fill="#C6F135"/>
+   <circle cx="880" cy="400" r="150" fill="none" stroke="#141414" stroke-width="10"/>
+   <circle cx="880" cy="400" r="22" fill="#141414"/>
+   <text x="150" y="740" font-family="Helvetica, Arial, sans-serif" font-size="26" letter-spacing="14" fill="#141414">LAMSA EDITIONS</text>`,
+);
+
+// 2. Quiet Desert - minimal / light
+const quietDesert = doc(
+  "#F7F1E5",
+  lg("qd", [[0, "#E9C9A3"], [1, "#F7F1E5"]]),
+  `<circle cx="920" cy="180" r="88" fill="#E2703A"/>
+   <path d="M0 560 C 220 500, 380 620, 600 560 S 980 500, 1200 560 L1200 800 L0 800 Z" fill="url(#qd)"/>
+   <path d="M0 640 C 260 590, 420 700, 680 640 S 1010 590, 1200 650 L1200 800 L0 800 Z" fill="#D9A97C" opacity="0.7"/>
+   <path d="M0 720 C 300 670, 520 760, 820 710 S 1060 680, 1200 720 L1200 800 L0 800 Z" fill="#B9825A" opacity="0.55"/>`,
+);
+
+// 3. Paper Cut - minimal / artistic
+const paperCut = doc(
+  "#EFE9DC",
+  lg("pc1", [[0, "#3D5A45"], [1, "#2E4434"]]),
+  `<path d="M120 680 C 120 380, 380 200, 600 200 C 820 200, 1040 380, 1040 680 Z" fill="url(#pc1)"/>
+   <path d="M260 680 C 260 460, 430 330, 600 330 C 770 330, 900 460, 900 680 Z" fill="#EFE9DC"/>
+   <path d="M380 680 C 380 540, 480 450, 600 450 C 720 450, 790 540, 790 680 Z" fill="#D98E55"/>
+   <circle cx="600" cy="150" r="34" fill="#C6F135"/>`,
+);
+
+// 4. Graphite Grid - tech / dark
+const graphiteGrid = (() => {
+  const lines: string[] = [];
+  for (let x = 0; x <= W; x += 60) lines.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`);
+  for (let y = 0; y <= H; y += 60) lines.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`);
+  return doc(
+    "#0B0E12",
+    lg("gg", [[0, "#C6F135", 0.5], [1, "#C6F135", 0]]),
+    `<g stroke="#1E2630" stroke-width="1">${lines.join("")}</g>
+     <rect x="60" y="60" width="480" height="300" fill="url(#gg)"/>
+     <g fill="#C6F135">
+       <rect x="300" y="240" width="14" height="14"/><rect x="540" y="420" width="14" height="14"/>
+       <rect x="840" y="180" width="14" height="14"/><rect x="960" y="600" width="14" height="14"/>
+     </g>
+     <g stroke="#C6F135" stroke-width="2" fill="none" opacity="0.9">
+       <path d="M307 247 H 540 V 427"/><path d="M847 187 H 1000 V 380"/>
+     </g>
+     <text x="60" y="740" font-family="monospace" font-size="22" letter-spacing="8" fill="#5B6B7C">GRAPHITE / 04</text>`,
+  );
+})();
+
+// 5. Circuit Bloom - tech
+const circuitBloom = (() => {
+  const r = rng(7);
+  const traces: string[] = [];
+  for (let i = 0; i < 26; i++) {
+    const x = Math.floor(r() * 20) * 60 + 30;
+    const y = Math.floor(r() * 12) * 60 + 30;
+    const len = 2 + Math.floor(r() * 4);
+    const dir = r() > 0.5;
+    traces.push(
+      `<path d="M${x} ${y} ${dir ? `h ${len * 60}` : `v ${len * 60}`}"/>`,
+    );
+  }
+  return doc(
+    "#071824",
+    `${lg("cb", [[0, "#18E0C0", 0.9], [1, "#1D7DFF", 0.2]])}
+     <pattern id="cbp" width="60" height="60" patternUnits="userSpaceOnUse"><circle cx="30" cy="30" r="1.4" fill="#123A50"/></pattern>`,
+    `<rect width="${W}" height="${H}" fill="url(#cbp)"/>
+     <g stroke="url(#cb)" stroke-width="3" fill="none" stroke-linecap="round">${traces.join("")}</g>
+     <g fill="#18E0C0">${traces.map((_, i) => `<circle cx="${(i * 91) % W}" cy="${(i * 137) % H}" r="5"/>`).join("")}</g>
+     <circle cx="860" cy="300" r="150" fill="none" stroke="#18E0C0" stroke-width="2" opacity="0.5"/>
+     <circle cx="860" cy="300" r="96" fill="none" stroke="#1D7DFF" stroke-width="2" opacity="0.6"/>
+     <circle cx="860" cy="300" r="34" fill="#18E0C0" opacity="0.9"/>`,
+  );
+})();
+
+// 6. Hexa - geometric
+const hexa = (() => {
+  const cells: string[] = [];
+  const s = 70;
+  const h = Math.sqrt(3) * s;
+  for (let row = -1; row < 9; row++) {
+    for (let col = -1; col < 11; col++) {
+      const cx = col * 1.5 * s + (row % 2 ? 0.75 * s : 0);
+      const cy = row * (h / 2);
+      const r = rng(row * 97 + col * 131)();
+      const fill = r > 0.82 ? "#C6F135" : r > 0.66 ? "#2C3440" : "none";
+      const stroke = fill === "none" ? "#39424F" : "none";
+      cells.push(
+        `<path d="M${cx} ${cy - s} L${cx + (h / 2)} ${cy - s / 2} L${cx + (h / 2)} ${cy + s / 2} L${cx} ${cy + s} L${cx - (h / 2)} ${cy + s / 2} L${cx - (h / 2)} ${cy - s / 2} Z" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`,
+      );
+    }
+  }
+  return doc("#10151C", lg("hx", [[0, "#1B2430"], [1, "#0B0F14"]]), `<rect width="${W}" height="${H}" fill="url(#hx)"/>${cells.join("")}`);
+})();
+
+// 7. Casbah Geometry - geometric / cultural
+const casbah = (() => {
+  const stars: string[] = [];
+  const step = 150;
+  for (let y = 60; y < H + step; y += step) {
+    for (let x = 60; x < W + step; x += step) {
+      const pts: string[] = [];
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i - Math.PI / 2;
+        const rr = i % 2 === 0 ? 52 : 22;
+        pts.push(`${x + Math.cos(a) * rr},${y + Math.sin(a) * rr}`);
+      }
+      stars.push(`<polygon points="${pts.join(" ")}" fill="none" stroke="#E8D5B5" stroke-width="2.5"/>`);
+      stars.push(`<circle cx="${x}" cy="${y}" r="6" fill="#D98E55"/>`);
+    }
+  }
+  return doc(
+    "#1E2A38",
+    "",
+    `<rect width="${W}" height="${H}" fill="#1E2A38"/>
+     <g opacity="0.9">${stars.join("")}</g>
+     <rect x="0" y="0" width="${W}" height="${H}" fill="none" stroke="#E8D5B5" stroke-width="24" opacity="0.15"/>`,
+  );
+})();
+
+// 8. Mint Check - geometric / light
+const mintCheck = (() => {
+  const cells: string[] = [];
+  const n = 10;
+  const size = W / n;
+  for (let y = 0; y < 6; y++) {
+    for (let x = 0; x < n; x++) {
+      const on = (x + y) % 2 === 0;
+      cells.push(
+        `<rect x="${x * size + 6}" y="${y * size + 6}" width="${size - 12}" height="${size - 12}" rx="18" fill="${on ? "#BFE3CE" : "#F3EEE3"}"/>`,
+      );
+    }
+  }
+  return doc("#F3EEE3", "", cells.join("") + `<circle cx="300" cy="400" r="120" fill="#0E3B2E" opacity="0.92"/><circle cx="300" cy="400" r="52" fill="#C6F135"/>`);
+})();
+
+// 9. Aurora Fold - abstract
+const aurora = doc(
+  "#0A0F1E",
+  `${lg("au1", [[0, "#5B2EFF", 0.85], [1, "#5B2EFF", 0]])}
+   ${lg("au2", [[0, "#18E0C0", 0.8], [1, "#18E0C0", 0]])}
+   ${lg("au3", [[0, "#FF6B9A", 0.7], [1, "#FF6B9A", 0]])}
+   <filter id="aublur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="46"/></filter>`,
+  `<g filter="url(#aublur)">
+     <path d="M-100 500 C 240 280, 520 620, 780 380 S 1120 240, 1320 380 L1320 900 L-100 900 Z" fill="url(#au1)"/>
+     <path d="M-100 620 C 260 430, 560 720, 820 500 S 1140 420, 1320 520 L1320 900 L-100 900 Z" fill="url(#au2)"/>
+     <path d="M-100 720 C 300 560, 620 800, 900 620 S 1160 560, 1320 640 L1320 900 L-100 900 Z" fill="url(#au3)"/>
+   </g>
+   <g fill="#EAF2FF" opacity="0.9">
+     <circle cx="200" cy="170" r="2"/><circle cx="340" cy="120" r="1.4"/><circle cx="520" cy="200" r="2.2"/>
+     <circle cx="760" cy="140" r="1.6"/><circle cx="940" cy="210" r="2"/><circle cx="1080" cy="130" r="1.4"/>
+   </g>`,
+);
+
+// 10. Solar Flare - abstract
+const solarFlare = doc(
+  "#120B08",
+  `${rg("sf", [[0, "#FF8A3D"], [0.45, "#C93A1D", 0.6], [1, "#120B08", 0]])}
+   ${lg("sf2", [[0, "#FFD9A0", 0.9], [1, "#FF6B2C", 0]])}`,
+  `<rect width="${W}" height="${H}" fill="#120B08"/>
+   <circle cx="760" cy="360" r="420" fill="url(#sf)"/>
+   <circle cx="760" cy="360" r="120" fill="#FFD9A0"/>
+   <g stroke="url(#sf2)" stroke-width="3" fill="none">
+     <circle cx="760" cy="360" r="190"/><circle cx="760" cy="360" r="260"/><circle cx="760" cy="360" r="330"/>
+   </g>
+   <g stroke="#FFB27A" stroke-width="6" opacity="0.8">
+     <path d="M0 700 H 1200"/><path d="M0 740 H 1200" opacity="0.5"/>
+   </g>`,
+);
+
+// 11. Ink Marble - artistic
+const inkMarble = doc(
+  "#F4F1EA",
+  `<filter id="marble" x="-20%" y="-20%" width="140%" height="140%">
+     <feTurbulence type="fractalNoise" baseFrequency="0.004 0.009" numOctaves="4" seed="9" result="noise"/>
+     <feDisplacementMap in="SourceGraphic" in2="noise" scale="160" xChannelSelector="R" yChannelSelector="G"/>
+   </filter>`,
+  `<g filter="url(#marble)">
+     <rect x="-200" y="-200" width="1600" height="1200" fill="#F4F1EA"/>
+     <path d="M-100 300 C 300 100, 500 500, 800 300 S 1200 100, 1400 260" stroke="#1C1C1C" stroke-width="36" fill="none"/>
+     <path d="M-100 420 C 320 240, 560 620, 860 420 S 1220 240, 1400 380" stroke="#D98E55" stroke-width="14" fill="none"/>
+     <path d="M-100 180 C 280 20, 480 380, 760 180 S 1180 0, 1400 140" stroke="#8C9A8E" stroke-width="8" fill="none"/>
+   </g>`,
+);
+
+// 12. Terracotta Waves - artistic
+const terracottaWaves = (() => {
+  const waves: string[] = [];
+  const colors = ["#D98E55", "#C96B43", "#8C3B2A", "#F2C99A"];
+  for (let i = 0; i < 9; i++) {
+    const y = 80 + i * 84;
+    waves.push(
+      `<path d="M-40 ${y} C 240 ${y - 70}, 340 ${y + 70}, 600 ${y} S 960 ${y - 70}, 1240 ${y}" stroke="${colors[i % colors.length]}" stroke-width="${16 - i}" fill="none" stroke-linecap="round"/>`,
+    );
+  }
+  return doc("#F6EBDD", "", waves.join(""));
+})();
+
+// 13. Sahara Dunes - nature
+const saharaDunes = (() => {
+  const layers = ["#E8B26A", "#D98E55", "#B9663D", "#8C3B2A"];
+  const paths = layers
+    .map(
+      (c, i) =>
+        `<path d="M0 ${420 + i * 110} C 260 ${330 + i * 110}, 420 ${520 + i * 100}, 700 ${440 + i * 110} S 1040 ${340 + i * 100}, 1200 ${430 + i * 110} L1200 800 L0 800 Z" fill="${c}"/>`,
+    )
+    .join("");
+  return doc("#F7E6C4", "", `<circle cx="300" cy="220" r="110" fill="#FFF4DC"/>
+   <circle cx="300" cy="220" r="92" fill="#FFD9A0"/>${paths}
+   <g stroke="#7A3F22" stroke-width="2" opacity="0.35">
+     <path d="M120 610 q 60 -18 120 0"/><path d="M520 690 q 70 -20 140 0"/><path d="M880 600 q 60 -16 120 0"/>
+   </g>`);
+})();
+
+// 14. Atlas Topo - nature
+const atlasTopo = (() => {
+  const r = rng(42);
+  const lines: string[] = [];
+  for (let i = 0; i < 26; i++) {
+    const cx = 600 + (r() - 0.5) * 500;
+    const cy = 400 + (r() - 0.5) * 300;
+    const base = 40 + i * 22;
+    const pts: string[] = [];
+    for (let a = 0; a < 64; a++) {
+      const angle = (a / 64) * Math.PI * 2;
+      const wobble = 1 + Math.sin(angle * 3 + i) * 0.12 + Math.cos(angle * 5 + i * 0.7) * 0.07;
+      const x = cx + Math.cos(angle) * base * wobble * 1.7;
+      const y = cy + Math.sin(angle) * base * wobble;
+      pts.push(`${a === 0 ? "M" : "L"}${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    lines.push(`<path d="${pts.join(" ")} Z" fill="none" stroke="#DCE5D8" stroke-width="1.6" opacity="${0.35 + (i % 5) * 0.1}"/>`);
+  }
+  return doc("#10231C", `${rg("atlas", [[0, "#1E3B2E"], [1, "#0B1712"]])}`, `<rect width="${W}" height="${H}" fill="url(#atlas)"/>${lines.join("")}<circle cx="600" cy="400" r="8" fill="#C6F135"/>`);
+})();
+
+// 15. Night Bloom - nature / dark
+const nightBloom = (() => {
+  const flowers: string[] = [];
+  const r = rng(5);
+  for (let i = 0; i < 7; i++) {
+    const x = 150 + r() * 900;
+    const y = 150 + r() * 500;
+    const s = 0.6 + r() * 0.9;
+    flowers.push(
+      `<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${i % 2 ? "#E8D5B5" : "#C6F135"}" stroke-width="2">
+         <circle cx="0" cy="0" r="26"/>
+         ${[0, 60, 120, 180, 240, 300].map((a) => `<ellipse cx="0" cy="-34" rx="14" ry="30" transform="rotate(${a})"/>`).join("")}
+         <circle cx="0" cy="0" r="5" fill="${i % 2 ? "#E8D5B5" : "#C6F135"}"/>
+       </g>`,
+    );
+  }
+  return doc("#0A0F14", `${rg("nb", [[0, "#132028", 1], [1, "#070A0D", 1]], 0.3, 0.2)}`, `<rect width="${W}" height="${H}" fill="url(#nb)"/><circle cx="960" cy="160" r="70" fill="#F4F1EA" opacity="0.9"/><circle cx="990" cy="150" r="70" fill="#0A0F14"/>${flowers.join("")}`);
+})();
+
+// 16. Chrome Horizon - automotive
+const chromeHorizon = doc(
+  "#0E1013",
+  `${lg("ch", [[0, "#3A424C"], [0.48, "#E6EBEF"], [0.52, "#7C8794"], [1, "#14181D"]], 0, 1)}
+   ${lg("chline", [[0, "#C6F135", 0], [0.5, "#C6F135", 1], [1, "#C6F135", 0]])}`,
+  `<rect width="${W}" height="${H}" fill="url(#ch)"/>
+   <rect x="0" y="398" width="${W}" height="3" fill="url(#chline)"/>
+   <path d="M120 620 H 1080 L 1000 500 H 200 Z" fill="#0E1013" opacity="0.85"/>
+   <path d="M200 500 H 1000" stroke="#C6F135" stroke-width="2" opacity="0.6"/>
+   <text x="120" y="720" font-family="Helvetica, Arial, sans-serif" font-size="20" letter-spacing="10" fill="#8A97A5">VELOCITY SERIES</text>`,
+);
+
+// 17. Turbo Grip - automotive / gaming
+const turboGrip = (() => {
+  const tread: string[] = [];
+  for (let y = 0; y < H + 80; y += 80) {
+    for (let x = 0; x < W + 160; x += 160) {
+      tread.push(`<path d="M${x} ${y} l 70 0 l 30 40 l -70 0 Z" fill="#1A1D22"/>`);
+      tread.push(`<path d="M${x + 80} ${y + 40} l 70 0 l 30 40 l -70 0 Z" fill="#262B33"/>`);
+    }
+  }
+  return doc("#101216", "", tread.join("") + `<rect x="0" y="360" width="${W}" height="80" fill="#C6F135" opacity="0.9"/><text x="80" y="412" font-family="Helvetica, Arial, sans-serif" font-size="34" font-weight="bold" letter-spacing="18" fill="#101216">GRIP / TRACTION</text>`);
+})();
+
+// 18. Neon Drift - gaming
+const neonDrift = (() => {
+  const grid: string[] = [];
+  for (let i = 0; i < 14; i++) grid.push(`<line x1="${600 + (i - 7) * 30}" y1="420" x2="${600 + (i - 7) * 260}" y2="800"/>`);
+  for (let i = 0; i < 8; i++) grid.push(`<line x1="0" y1="${420 + i * i * 8}" x2="${W}" y2="${420 + i * i * 8}"/>`);
+  return doc(
+    "#0B0616",
+    `${lg("nd1", [[0, "#FF2E88", 0], [1, "#FF2E88", 0.9]])}
+     ${lg("nd2", [[0, "#18E0C0", 0], [1, "#18E0C0", 0.8]])}`,
+    `<rect width="${W}" height="${H}" fill="#0B0616"/>
+     <g stroke="#FF2E88" stroke-width="2" opacity="0.7">${grid.join("")}</g>
+     <circle cx="600" cy="330" r="150" fill="none" stroke="url(#nd1)" stroke-width="4"/>
+     <path d="M0 520 L 300 260 L 560 420 L 900 120 L 1200 380" stroke="url(#nd2)" stroke-width="4" fill="none"/>
+     <g fill="#FF2E88" opacity="0.85"><rect x="80" y="120" width="240" height="10"/><rect x="80" y="150" width="130" height="10"/></g>`,
+  );
+})();
+
+// 19. Pixel Dune - gaming / retro
+const pixelDune = (() => {
+  const r = rng(11);
+  const cells: string[] = [];
+  const size = 40;
+  const palette = ["#1B1035", "#3C1E5C", "#7A2E6E", "#D9577A", "#F2A65A"];
+  for (let y = 0; y < H / size; y++) {
+    for (let x = 0; x < W / size; x++) {
+      const d = Math.abs(y - 10) + r() * 4;
+      const idx = Math.min(palette.length - 1, Math.floor(d / 3));
+      if (r() > 0.18) cells.push(`<rect x="${x * size}" y="${y * size}" width="${size}" height="${size}" fill="${palette[idx]}"/>`);
+    }
+  }
+  return doc("#1B1035", "", cells.join("") + `<circle cx="900" cy="160" r="80" fill="#FFE8B0"/>`);
+})();
+
+// 20. Manga Speed - anime-inspired ORIGINAL artwork (no characters)
+const mangaSpeed = (() => {
+  const r = rng(23);
+  const lines: string[] = [];
+  for (let i = 0; i < 90; i++) {
+    const a = r() * Math.PI * 2;
+    const len = 250 + r() * 700;
+    lines.push(
+      `<line x1="${600 + Math.cos(a) * 120}" y1="${380 + Math.sin(a) * 120}" x2="${600 + Math.cos(a) * len}" y2="${380 + Math.sin(a) * len}" stroke="#1C1C1C" stroke-width="${1 + r() * 3}" opacity="${0.25 + r() * 0.5}"/>`,
+    );
+  }
+  const dots: string[] = [];
+  for (let y = 40; y < H; y += 22) {
+    for (let x = 40; x < W; x += 22) {
+      if (x > 700 && x < 1160 && y > 400 && y < 760) dots.push(`<circle cx="${x}" cy="${y}" r="${2 + ((x + y) % 5)}" fill="#1C1C1C" opacity="0.5"/>`);
+    }
+  }
+  return doc("#F4F1EA", "", lines.join("") + dots.join("") + `<rect x="48" y="48" width="1104" height="704" fill="none" stroke="#1C1C1C" stroke-width="6"/><rect x="700" y="400" width="460" height="360" fill="none" stroke="#1C1C1C" stroke-width="4"/>`);
+})();
+
+// 21. Orbit - space
+const orbit = doc(
+  "#070B18",
+  `${rg("ob", [[0, "#2B4BFF", 0.8], [1, "#070B18", 0]])}
+   ${lg("obp", [[0, "#FF8A3D"], [1, "#B0311D"]])}`,
+  `<rect width="${W}" height="${H}" fill="#070B18"/>
+   <circle cx="760" cy="360" r="330" fill="url(#ob)" opacity="0.7"/>
+   <circle cx="760" cy="360" r="120" fill="url(#obp)"/>
+   <ellipse cx="760" cy="360" rx="280" ry="70" fill="none" stroke="#E8D5B5" stroke-width="10" opacity="0.8" transform="rotate(-18 760 360)"/>
+   <ellipse cx="760" cy="360" rx="330" ry="86" fill="none" stroke="#E8D5B5" stroke-width="2" opacity="0.5" transform="rotate(-18 760 360)"/>
+   <g fill="#F4F1EA"><circle cx="180" cy="160" r="2"/><circle cx="320" cy="620" r="2.5"/><circle cx="1080" cy="680" r="2"/><circle cx="980" cy="120" r="1.5"/><circle cx="160" cy="420" r="1.5"/></g>`,
+);
+
+// 22. Deep Field - space
+const deepField = (() => {
+  const r = rng(99);
+  const stars: string[] = [];
+  for (let i = 0; i < 260; i++) {
+    const s = r();
+    stars.push(`<circle cx="${(r() * W).toFixed(1)}" cy="${(r() * H).toFixed(1)}" r="${(0.6 + s * 2.2).toFixed(2)}" fill="#F4F1EA" opacity="${(0.3 + s * 0.7).toFixed(2)}"/>`);
+  }
+  return doc(
+    "#05070D",
+    `${rg("df1", [[0, "#5B2EFF", 0.55], [1, "#5B2EFF", 0]])}
+     ${rg("df2", [[0, "#18E0C0", 0.4], [1, "#18E0C0", 0]])}
+     <filter id="dfb"><feGaussianBlur stdDeviation="60"/></filter>`,
+    `<rect width="${W}" height="${H}" fill="#05070D"/>
+     <circle cx="300" cy="260" r="320" fill="url(#df1)" filter="url(#dfb)"/>
+     <circle cx="900" cy="560" r="300" fill="url(#df2)" filter="url(#dfb)"/>
+     ${stars.join("")}`,
+  );
+})();
+
+// 23. Carbon Weave - dark
+const carbonWeave = (() => {
+  return doc(
+    "#0C0E11",
+    `<pattern id="cw" width="48" height="48" patternUnits="userSpaceOnUse">
+       <rect width="48" height="48" fill="#12151A"/>
+       <rect x="0" y="0" width="24" height="24" fill="#1A1E25"/>
+       <rect x="24" y="24" width="24" height="24" fill="#1A1E25"/>
+       <rect x="24" y="0" width="24" height="24" fill="#0F1216"/>
+       <rect x="0" y="24" width="24" height="24" fill="#0F1216"/>
+     </pattern>
+     ${lg("cwl", [[0, "#C6F135", 0], [0.5, "#C6F135", 0.9], [1, "#C6F135", 0]])}`,
+    `<rect width="${W}" height="${H}" fill="url(#cw)"/>
+     <rect x="0" y="390" width="${W}" height="2" fill="url(#cwl)"/>
+     <text x="80" y="720" font-family="monospace" font-size="20" letter-spacing="12" fill="#4A5562">CARBON / MATTE</text>`,
+  );
+})();
+
+// 24. Lime Circuit - tech / light
+const limeCircuit = (() => {
+  const r = rng(31);
+  const traces: string[] = [];
+  for (let i = 0; i < 20; i++) {
+    const x = Math.floor(r() * 20) * 60;
+    const y = Math.floor(r() * 13) * 60;
+    traces.push(`<path d="M${x} ${y} h 120 v 60 h 120"/>`);
+  }
+  return doc("#F2F3EC", "", `<g stroke="#1E2A22" stroke-width="2.5" fill="none" stroke-linecap="square">${traces.join("")}</g>
+    <g fill="#A8D400">${traces.map((_, i) => `<circle cx="${(i * 61) % W}" cy="${(i * 97) % H}" r="6"/>`).join("")}</g>
+    <circle cx="980" cy="220" r="90" fill="#1E2A22"/><circle cx="980" cy="220" r="44" fill="#A8D400"/>`);
+})();
+
+export const DESIGN_SEEDS: DesignSeed[] = [
+  { slug: "monolith", titleFr: "Monolith", titleAr: "مونوليث", titleEn: "Monolith", category: "minimal", palette: ["#F2EFE6", "#141414", "#C6F135"], tags: ["minimal", "light", "editorial"], svg: monolith, popularity: 82, basePrice: 2400, featured: true },
+  { slug: "quiet-desert", titleFr: "Désert Calme", titleAr: "صحراء هادئة", titleEn: "Quiet Desert", category: "minimal", palette: ["#F7F1E5", "#E2703A", "#D9A97C"], tags: ["minimal", "light", "nature"], svg: quietDesert, popularity: 74, basePrice: 2400 },
+  { slug: "paper-cut", titleFr: "Papier Découpé", titleAr: "ورق مقصوص", titleEn: "Paper Cut", category: "artistic", palette: ["#EFE9DC", "#3D5A45", "#D98E55"], tags: ["artistic", "light", "organic"], svg: paperCut, popularity: 61, basePrice: 2600 },
+  { slug: "graphite-grid", titleFr: "Grille Graphite", titleAr: "شبكة الجرافيت", titleEn: "Graphite Grid", category: "tech", palette: ["#0B0E12", "#C6F135", "#1E2630"], tags: ["tech", "dark", "grid"], svg: graphiteGrid, popularity: 88, basePrice: 2600, featured: true },
+  { slug: "circuit-bloom", titleFr: "Circuit Bloom", titleAr: "زهرة الدارة", titleEn: "Circuit Bloom", category: "tech", palette: ["#071824", "#18E0C0", "#1D7DFF"], tags: ["tech", "dark", "circuit"], svg: circuitBloom, popularity: 79, basePrice: 2600 },
+  { slug: "hexa", titleFr: "Hexa", titleAr: "هيكسا", titleEn: "Hexa", category: "geometric", palette: ["#10151C", "#C6F135", "#39424F"], tags: ["geometric", "dark", "hexagon"], svg: hexa, popularity: 85, basePrice: 2800, featured: true },
+  { slug: "casbah-geometry", titleFr: "Géométrie Casbah", titleAr: "زخرفة القصبة", titleEn: "Casbah Geometry", category: "geometric", palette: ["#1E2A38", "#E8D5B5", "#D98E55"], tags: ["geometric", "heritage", "dark"], svg: casbah, popularity: 70, basePrice: 2800 },
+  { slug: "mint-check", titleFr: "Damier Menthe", titleAr: "مربعات النعناع", titleEn: "Mint Check", category: "geometric", palette: ["#F3EEE3", "#BFE3CE", "#0E3B2E"], tags: ["geometric", "light", "pattern"], svg: mintCheck, popularity: 58, basePrice: 2400 },
+  { slug: "aurora-fold", titleFr: "Aurore", titleAr: "الشفق", titleEn: "Aurora Fold", category: "abstract", palette: ["#0A0F1E", "#5B2EFF", "#18E0C0"], tags: ["abstract", "dark", "gradient"], svg: aurora, popularity: 92, basePrice: 2800, featured: true },
+  { slug: "solar-flare", titleFr: "Éruption Solaire", titleAr: "وهج الشمس", titleEn: "Solar Flare", category: "abstract", palette: ["#120B08", "#FF8A3D", "#FFD9A0"], tags: ["abstract", "dark", "warm"], svg: solarFlare, popularity: 77, basePrice: 2600 },
+  { slug: "ink-marble", titleFr: "Marbre d'Encre", titleAr: "رخام الحبر", titleEn: "Ink Marble", category: "artistic", palette: ["#F4F1EA", "#1C1C1C", "#D98E55"], tags: ["artistic", "light", "marble"], svg: inkMarble, popularity: 68, basePrice: 3000 },
+  { slug: "terracotta-waves", titleFr: "Vagues Terracotta", titleAr: "أمواج الطين", titleEn: "Terracotta Waves", category: "artistic", palette: ["#F6EBDD", "#D98E55", "#8C3B2A"], tags: ["artistic", "warm", "lines"], svg: terracottaWaves, popularity: 63, basePrice: 2600 },
+  { slug: "sahara-dunes", titleFr: "Dunes du Sahara", titleAr: "كثبان الصحراء", titleEn: "Sahara Dunes", category: "nature", palette: ["#F7E6C4", "#E8B26A", "#8C3B2A"], tags: ["nature", "warm", "landscape"], svg: saharaDunes, popularity: 80, basePrice: 2600, featured: true },
+  { slug: "atlas-topo", titleFr: "Atlas Topo", titleAr: "خرائط الأطلس", titleEn: "Atlas Topo", category: "nature", palette: ["#10231C", "#DCE5D8", "#C6F135"], tags: ["nature", "dark", "topography"], svg: atlasTopo, popularity: 72, basePrice: 2800 },
+  { slug: "night-bloom", titleFr: "Floraison Nocturne", titleAr: "زهرة الليل", titleEn: "Night Bloom", category: "nature", palette: ["#0A0F14", "#E8D5B5", "#C6F135"], tags: ["nature", "dark", "floral"], svg: nightBloom, popularity: 66, basePrice: 2800 },
+  { slug: "chrome-horizon", titleFr: "Horizon Chrome", titleAr: "أفق الكروم", titleEn: "Chrome Horizon", category: "automotive", palette: ["#0E1013", "#E6EBEF", "#C6F135"], tags: ["automotive", "dark", "metallic"], svg: chromeHorizon, popularity: 71, basePrice: 2800 },
+  { slug: "turbo-grip", titleFr: "Turbo Grip", titleAr: "قبضة تيربو", titleEn: "Turbo Grip", category: "automotive", palette: ["#101216", "#C6F135", "#262B33"], tags: ["automotive", "dark", "tread"], svg: turboGrip, popularity: 59, basePrice: 2600 },
+  { slug: "neon-drift", titleFr: "Neon Drift", titleAr: "نيون دريفت", titleEn: "Neon Drift", category: "gaming", palette: ["#0B0616", "#FF2E88", "#18E0C0"], tags: ["gaming", "dark", "neon"], svg: neonDrift, popularity: 90, basePrice: 2800, featured: true },
+  { slug: "pixel-dune", titleFr: "Pixel Dune", titleAr: "بكسل دان", titleEn: "Pixel Dune", category: "gaming", palette: ["#1B1035", "#D9577A", "#F2A65A"], tags: ["gaming", "retro", "pixel"], svg: pixelDune, popularity: 64, basePrice: 2600 },
+  { slug: "manga-speed", titleFr: "Vitesse Manga", titleAr: "سرعة المانغا", titleEn: "Manga Speed", category: "anime", palette: ["#F4F1EA", "#1C1C1C", "#E8D5B5"], tags: ["anime-inspired", "original", "light"], svg: mangaSpeed, popularity: 75, basePrice: 2600 },
+  { slug: "orbit", titleFr: "Orbite", titleAr: "المدار", titleEn: "Orbit", category: "space", palette: ["#070B18", "#2B4BFF", "#FF8A3D"], tags: ["space", "dark", "planet"], svg: orbit, popularity: 86, basePrice: 2800 },
+  { slug: "deep-field", titleFr: "Champ Profond", titleAr: "الحقل العميق", titleEn: "Deep Field", category: "space", palette: ["#05070D", "#5B2EFF", "#18E0C0"], tags: ["space", "dark", "stars"], svg: deepField, popularity: 83, basePrice: 2800 },
+  { slug: "carbon-weave", titleFr: "Tissage Carbone", titleAr: "نسيج الكربون", titleEn: "Carbon Weave", category: "tech", palette: ["#0C0E11", "#1A1E25", "#C6F135"], tags: ["tech", "dark", "carbon"], svg: carbonWeave, popularity: 78, basePrice: 2600 },
+  { slug: "lime-circuit", titleFr: "Circuit Lime", titleAr: "دارة الليمون", titleEn: "Lime Circuit", category: "tech", palette: ["#F2F3EC", "#A8D400", "#1E2A22"], tags: ["tech", "light", "circuit"], svg: limeCircuit, popularity: 69, basePrice: 2600 },
+];
