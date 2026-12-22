@@ -1,5 +1,9 @@
 const cache = new Map<string, string>();
 
+export function designSrc(slug: string): string {
+  return `/api/design/${slug}`;
+}
+
 export function svgToDataUri(svg: string): string {
   const cached = cache.get(svg);
   if (cached) return cached;
@@ -17,37 +21,27 @@ function hashId(svg: string): string {
   return `d${(h >>> 0).toString(36)}`;
 }
 
-export function DesignArt({
-  svg,
-  alt,
-  className = "",
-  imgClassName = "",
-}: {
-  svg: string;
-  alt: string;
-  className?: string;
-  imgClassName?: string;
-}) {
+type ArtProps = { svg?: string; slug?: string; alt: string };
+
+export function DesignArt({ svg, slug, alt, className = "", imgClassName = "" }: ArtProps & { className?: string; imgClassName?: string }) {
+  const src = slug ? designSrc(slug) : svg ? svgToDataUri(svg) : "";
   return (
     <div className={className}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={svgToDataUri(svg)} alt={alt} className={`h-full w-full object-cover ${imgClassName}`} loading="lazy" />
+      <img src={src} alt={alt} className={`h-full w-full object-cover ${imgClassName}`} loading="lazy" />
     </div>
   );
 }
 
 export function LaptopMockup({
   svg,
+  slug,
   alt,
   className = "",
   dark = false,
-}: {
-  svg: string;
-  alt: string;
-  className?: string;
-  dark?: boolean;
-}) {
-  const uid = hashId(svg);
+}: ArtProps & { className?: string; dark?: boolean }) {
+  const href = slug ? designSrc(slug) : svgToDataUri(svg ?? "");
+  const uid = slug ?? hashId(svg ?? "");
   const lidFill = dark ? "#05070A" : "#171C22";
   const baseFill = dark ? "#0B0E12" : "#232A32";
   return (
@@ -64,7 +58,7 @@ export function LaptopMockup({
       <ellipse cx="320" cy="392" rx="248" ry="20" fill="#000" opacity="0.14" />
       <rect x="100" y="34" width="440" height="294" rx="24" fill={lidFill} />
       <image
-        href={svgToDataUri(svg)}
+        href={href}
         x="116"
         y="50"
         width="408"

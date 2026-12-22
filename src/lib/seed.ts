@@ -3,6 +3,7 @@ import { BRANDS, type CoverageKey } from "./seed-data/catalog";
 import { DESIGN_SEEDS } from "./seed-data/designs";
 import { SOUTHERN_WILAYAS, WILAYAS } from "./seed-data/wilayas";
 import { hashPassword } from "./password";
+import { cutPathSvg } from "./print";
 
 export const COVERAGES: { key: CoverageKey; delta: number }[] = [
   { key: "top_lid", delta: 0 },
@@ -12,12 +13,6 @@ export const COVERAGES: { key: CoverageKey; delta: number }[] = [
   { key: "bottom_cover", delta: 500 },
   { key: "full", delta: 1400 },
 ];
-
-function cutPathSvg(widthMm: number, heightMm: number): string {
-  const w = widthMm.toFixed(2);
-  const h = heightMm.toFixed(2);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}"><path d="M0 0 H${w} V${h} H0 Z" fill="none" stroke="#000000" stroke-width="0.25"/></svg>`;
-}
 
 export function seedDatabase(db: DatabaseSync) {
   db.exec("BEGIN");

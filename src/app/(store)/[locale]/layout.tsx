@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n";
-import { isLocale, isRtl, type Locale } from "@/lib/i18n/config";
+import { isLocale, type Locale } from "@/lib/i18n/config";
 import { all, getSettings } from "@/lib/db";
 import { CATEGORY_COLORS } from "@/lib/categories";
 import { StoreProviders } from "@/components/store/providers";
@@ -122,4 +122,3 @@ export default async function StoreLayout({
 }
 
 export const dynamic = "force-dynamic";
-void isRtl;

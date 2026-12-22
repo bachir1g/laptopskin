@@ -14,7 +14,6 @@ export type ProductCardData = {
   designId: number;
   slug: string;
   title: string;
-  svg: string;
   basePrice: number;
   compareAt: number | null;
   category: string;
@@ -62,7 +61,6 @@ export function ProductCard({
       designId: product.designId,
       slug: product.slug,
       title: product.title,
-      svg: product.svg,
       modelId: model.id,
       modelLabel: `${model.brand} · ${model.name}`,
       coverage: "top_lid",
@@ -82,10 +80,10 @@ export function ProductCard({
         <div className="relative overflow-hidden rounded-2xl border border-ink/10 bg-paper-2">
           <Link href={href} aria-label={product.title} className="block aspect-[4/3]">
             <div className="absolute inset-0 transition-opacity duration-500 group-hover:opacity-0">
-              <LaptopMockup svg={product.svg} alt={product.title} className="h-full w-full p-3" />
+              <LaptopMockup slug={product.slug} alt={product.title} className="h-full w-full p-3" />
             </div>
             <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-              <DesignArt svg={product.svg} alt="" className="h-full w-full" />
+              <DesignArt slug={product.slug} alt="" className="h-full w-full" />
             </div>
           </Link>
 
@@ -157,7 +155,7 @@ export function ProductCard({
           <div className="relative w-full max-w-sm animate-fade-up rounded-3xl bg-paper p-5 shadow-2xl">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
-                <DesignArt svg={product.svg} alt="" className="size-14 overflow-hidden rounded-xl border border-ink/10" />
+                <DesignArt slug={product.slug} alt="" className="size-14 overflow-hidden rounded-xl border border-ink/10" />
                 <div>
                   <p className="text-sm font-semibold">{product.title}</p>
                   <p className="text-[11.5px] text-muted">{formatDZD(product.basePrice, locale)}</p>

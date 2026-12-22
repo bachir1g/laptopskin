@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
-import { Bag, Chat, Home, Laptop, Phone, Search, User, X } from "@/components/ui/icons";
+import { Bag, Chat, Home, Laptop, Phone, Search, X } from "@/components/ui/icons";
 import { useCart } from "./providers";
 
 function WhatsAppIcon({ size = 20 }: { size?: number }) {
@@ -28,9 +28,12 @@ export function ContactWidget({
   phone: string;
 }) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const hasStickyBar = /\/(product|custom|checkout)(\/|$)/.test(pathname);
+  if (hasStickyBar) return null;
 
   return (
-    <div className="fixed bottom-20 end-4 z-40 flex flex-col items-end gap-2 md:bottom-6 md:end-6">
+    <div className="fixed bottom-24 end-4 z-40 hidden flex-col items-end gap-2 md:bottom-6 md:end-6 md:flex">
       {open ? (
         <div className="w-72 animate-fade-up rounded-2xl border border-line bg-white p-4 shadow-2xl">
           <div className="flex items-start justify-between">
@@ -93,7 +96,7 @@ export function MobileTabBar({ locale, dict }: { locale: Locale; dict: Dictionar
     { href: `/${locale}`, label: dict.nav.home, icon: Home, exact: true },
     { href: `/${locale}/shop`, label: dict.nav.designs, icon: Search },
     { href: `/${locale}/finder`, label: dict.finder.title, icon: Laptop },
-    { href: `/${locale}/account`, label: dict.nav.account, icon: User },
+    { href: `/${locale}/support`, label: dict.support.title, icon: Chat },
   ];
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
   return (
@@ -115,8 +118,8 @@ export function MobileTabBar({ locale, dict }: { locale: Locale; dict: Dictionar
           {dict.common.cart}
         </button>
         <Link href={items[3].href} className={`flex flex-col items-center justify-center gap-1 text-[10px] font-medium ${isActive(items[3].href) ? "text-ink" : "text-muted"}`}>
-          <User size={21} />
-          {dict.common.account}
+          <Chat size={21} />
+          {dict.nav.contact}
         </Link>
       </div>
     </nav>

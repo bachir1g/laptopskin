@@ -147,7 +147,7 @@ export function Footer({
         </div>
 
         <div className="border-t border-white/10">
-          <div className="container-page flex flex-col items-center justify-between gap-2 py-5 text-[11.5px] text-white/35 sm:flex-row">
+          <div className="container-page flex flex-col items-center justify-between gap-2 pb-20 pt-5 text-[11.5px] text-white/35 sm:flex-row md:py-5">
             <p>{dict.footer.rights.replace("{year}", String(year))}</p>
             <p>{dict.footer.madeIn}</p>
           </div>

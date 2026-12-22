@@ -140,7 +140,8 @@ export function FinderWizard({
             <div className="text-end">
               {model.lidWidth && model.lidHeight ? (
                 <p className="text-[12px] text-muted">
-                  {dict.finder.dimensions}: <b className="text-ink">{model.lidWidth} × {model.lidHeight} mm</b>
+                  {dict.finder.dimensions}:{" "}
+                  <b className="text-ink" dir="ltr">{model.lidWidth} × {model.lidHeight} mm</b>
                 </p>
               ) : (
                 <p className="flex items-center gap-1 text-[12px] text-muted">
@@ -204,7 +205,8 @@ export function FinderWizard({
           {dict.finder.notFoundTitle}
         </Link>
         <span className="text-[11.5px] text-muted">
-          {brands.reduce((n, b) => n + b.models.length, 0)} {dict.finder.modelsCount} · {brands.length} {dict.finder.brand.toLowerCase()}s
+          {brands.reduce((n, b) => n + b.models.length, 0)} {dict.finder.modelsCount} · {brands.length} {dict.finder.brand.toLowerCase()}
+          {locale !== "ar" ? "s" : ""}
         </span>
       </div>
 

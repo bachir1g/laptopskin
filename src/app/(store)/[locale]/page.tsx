@@ -66,7 +66,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     designId: p.designId,
     slug: p.slug,
     title: localTitle({ titleFr: p.titleFr, titleAr: p.titleAr, titleEn: p.titleEn }, locale),
-    svg: p.svg,
     basePrice: p.basePrice,
     compareAt: p.compareAt,
     category: p.category,
@@ -117,7 +116,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <div className="relative overflow-hidden rounded-[28px] bg-ink p-5 md:p-7">
               <span aria-hidden="true" className="absolute -end-16 -top-16 size-52 rounded-full border border-lime/20" />
               <span aria-hidden="true" className="absolute -start-10 bottom-10 size-32 rounded-full bg-lime/10" />
-              <LaptopMockup svg={hero.svg} alt={heroTitle} dark className="relative w-full" />
+              <LaptopMockup slug={hero.slug} alt={heroTitle} dark className="relative w-full" />
               <div className="relative mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
                 <div className="min-w-0">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">{dict.product.coverage}</p>
@@ -131,7 +130,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </Link>
               </div>
             </div>
-            <div className="absolute -bottom-4 start-3 hidden items-center gap-2 rounded-2xl border border-line bg-white px-3.5 py-2.5 shadow-lg sm:flex">
+            <div className="absolute -top-4 start-5 hidden items-center gap-2 rounded-2xl border border-line bg-white px-3.5 py-2.5 shadow-lg sm:flex md:-start-5">
               <span className="grid size-8 place-items-center rounded-full bg-lime/30 text-lime-ink">
                 <CircleCheck size={17} />
               </span>
@@ -211,7 +210,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 href={L(`/shop?category=${c.category}`)}
                 className="group relative w-44 shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 md:w-52"
               >
-                <DesignArt svg={c.svg} alt={categoryLabel(dict, c.category)} className="aspect-[4/5] transition-transform duration-500 group-hover:scale-105" />
+                <DesignArt slug={c.slug} alt={categoryLabel(dict, c.category)} className="aspect-[4/5] transition-transform duration-500 group-hover:scale-105" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-1 p-3">
                   <span className="text-[13px] font-semibold text-white">{categoryLabel(dict, c.category)}</span>
@@ -294,7 +293,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           <div className="relative min-h-64 overflow-hidden bg-ink p-5 md:p-7">
             <span aria-hidden="true" className="absolute -end-12 -top-12 size-44 rounded-full border border-white/10" />
             <div className="relative flex h-full flex-col justify-between gap-4">
-              <DesignArt svg={hero.svg} alt="" className="h-full min-h-36 flex-1 overflow-hidden rounded-xl border border-white/10" />
+              <DesignArt slug={hero.slug} alt="" className="h-full min-h-36 flex-1 overflow-hidden rounded-xl border border-white/10" />
               <div className="flex items-center justify-between gap-2 rounded-xl bg-white/10 p-2 backdrop-blur">
                 <div className="flex items-center gap-1.5">
                   {["#C6F135", "#F4F1EA", "#D98E55", "#101418"].map((c) => (

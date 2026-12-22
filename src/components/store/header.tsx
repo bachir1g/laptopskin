@@ -228,7 +228,7 @@ export function Header({
               )}
               <span className="ms-auto flex items-center gap-1.5 text-[11.5px] font-medium text-muted">
                 <MapPin size={13} />
-                {dict.home.heroNote.split("·")[0]?.trim()}
+                {dict.footer.deliveryNote}
               </span>
             </nav>
           </div>

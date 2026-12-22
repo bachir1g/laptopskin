@@ -9,7 +9,7 @@ function secret(): string {
   return process.env.AUTH_SECRET || "dev-only-insecure-secret-change-in-production";
 }
 
-export type Session = { kind: "admin" | "customer"; id: number; exp: number; name?: string };
+export type Session = { kind: "admin" | "customer"; id: number; exp: number; name?: string; phone?: string };
 
 function b64url(input: Buffer | string): string {
   return Buffer.from(input).toString("base64url");
@@ -57,9 +57,9 @@ export async function setAdminSession(id: number, name: string): Promise<void> {
   store.set(ADMIN_COOKIE, signSession({ kind: "admin", id, exp: expSeconds(), name }), cookieOptions());
 }
 
-export async function setCustomerSession(id: number, name: string): Promise<void> {
+export async function setCustomerSession(id: number, name: string, phone?: string): Promise<void> {
   const store = await cookies();
-  store.set(CUSTOMER_COOKIE, signSession({ kind: "customer", id, exp: expSeconds(), name }), cookieOptions());
+  store.set(CUSTOMER_COOKIE, signSession({ kind: "customer", id, exp: expSeconds(), name, phone }), cookieOptions());
 }
 
 export async function clearSession(kind: "admin" | "customer"): Promise<void> {

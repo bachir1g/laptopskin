@@ -1,5 +1,6 @@
 import { all, get } from "./db";
 import { parseJson } from "./db";
+import { COLOR_ORDER, colorFamilies } from "./colors";
 
 export type ProductListItem = {
   id: number;
@@ -13,13 +14,14 @@ export type ProductListItem = {
   basePrice: number;
   compareAt: number | null;
   badge: string | null;
+  palette: string;
   featured: number;
   popularity: number;
   createdAt: string;
 };
 
 const PRODUCT_SELECT = `SELECT p.id, d.slug, d.title_fr AS titleFr, d.title_ar AS titleAr, d.title_en AS titleEn,
-  d.category, d.svg, p.base_price AS basePrice, p.compare_at_price AS compareAt, p.badge,
+  d.category, d.svg, p.base_price AS basePrice, p.compare_at_price AS compareAt, p.badge, d.palette,
   p.is_featured AS featured, d.popularity, p.created_at AS createdAt
   FROM products p JOIN designs d ON d.id = p.design_id`;
 
@@ -405,8 +407,7 @@ export function getCategoryShowcase(): { category: string; slug: string; svg: st
   return rows.map((r) => ({ ...r, count: countMap.get(r.category) ?? r.count }));
 }
 
-export function getApprovedReviews(limit = 6): {
-  id: number;
+export function getApprovedReviews(limit = 6): {  id: number;
   author: string;
   rating: number;
   body: string | null;
@@ -421,6 +422,21 @@ export function getApprovedReviews(limit = 6): {
   ).map((r) => ({ id: r.id, author: r.author, rating: r.rating, body: r.body, createdAt: r.created_at, designTitle: r.design_title }));
 }
 
+export function getApprovedReviewsForProduct(productId: number): {
+  id: number;
+  author: string;
+  rating: number;
+  body: string | null;
+  isVerified: boolean;
+  createdAt: string;
+}[] {
+  const rows = all<{ id: number; author: string; rating: number; body: string | null; is_verified: number; created_at: string }>(
+    "SELECT id, author, rating, body, is_verified, created_at FROM reviews WHERE product_id = ? AND status = 'approved' ORDER BY created_at DESC",
+    productId,
+  );
+  return rows.map((r) => ({ id: r.id, author: r.author, rating: r.rating, body: r.body, isVerified: r.is_verified === 1, createdAt: r.created_at }));
+}
+
 export function countModelsWithTemplate(): number {
   const row = get<{ c: number }>("SELECT COUNT(DISTINCT model_id) AS c FROM device_templates");
   return row?.c ?? 0;
@@ -433,4 +449,69 @@ export function getStoreStats(): { models: number; designs: number; wilayas: num
     wilayas: get<{ c: number }>("SELECT COUNT(*) AS c FROM wilayas WHERE is_active = 1")?.c ?? 0,
     brands: get<{ c: number }>("SELECT COUNT(*) AS c FROM brands WHERE is_active = 1")?.c ?? 0,
   };
+}
+
+export type CatalogFilters = {
+  category?: string;
+  color?: string;
+  sort?: string;
+  q?: string;
+  priceMin?: number;
+  priceMax?: number;
+  modelSlug?: string;
+};
+
+export type CatalogResult = {
+  items: ProductListItem[];
+  total: number;
+  colors: { family: string; count: number }[];
+  model: ModelDetail | null;
+  modelCompatible: boolean;
+};
+
+export function getCatalog(filters: CatalogFilters): CatalogResult {
+  let items = getProducts({ category: filters.category, q: filters.q });
+  const colors = new Map<string, number>();
+  for (const p of items) {
+    for (const fam of colorFamilies(parseJson<string[]>(p.palette, []))) {
+      colors.set(fam, (colors.get(fam) ?? 0) + 1);
+    }
+  }
+  if (filters.color) {
+    items = items.filter((p) => colorFamilies(parseJson<string[]>(p.palette, [])).includes(filters.color as never));
+  }
+  if (filters.priceMin != null) items = items.filter((p) => p.basePrice >= filters.priceMin!);
+  if (filters.priceMax != null) items = items.filter((p) => p.basePrice <= filters.priceMax!);
+  if (filters.sort === "newest") items = [...items].sort((a, b) => b.id - a.id);
+  else if (filters.sort === "price_asc") items = [...items].sort((a, b) => a.basePrice - b.basePrice);
+  else if (filters.sort === "price_desc") items = [...items].sort((a, b) => b.basePrice - a.basePrice);
+  else items = [...items].sort((a, b) => b.popularity - a.popularity);
+
+  const model = filters.modelSlug ? getModelBySlug(filters.modelSlug) ?? null : null;
+  const modelCompatible = !!model?.template?.coverages.some(
+    (c) => c.isAvailable && c.artworkWidthMm != null && c.artworkHeightMm != null,
+  );
+  if (model && !modelCompatible) items = [];
+
+  return {
+    items,
+    total: items.length,
+    colors: [...colors.entries()]
+      .map(([family, count]) => ({ family, count }))
+      .sort((a, b) => COLOR_ORDER.indexOf(a.family as never) - COLOR_ORDER.indexOf(b.family as never)),
+    model,
+    modelCompatible,
+  };
+}
+
+export function getQuickModels(): { id: number; name: string; brand: string }[] {
+  return getFinderData().flatMap((b) =>
+    b.models.filter((m) => m.templateId && m.coverages > 0).map((m) => ({ id: m.id, name: m.name, brand: b.name })),
+  );
+}
+
+export function getCategoryCounts(): { category: string; count: number }[] {
+  return all<{ category: string; count: number }>(
+    "SELECT category, COUNT(*) AS count FROM designs WHERE is_active = 1 GROUP BY category ORDER BY category",
+  );
 }

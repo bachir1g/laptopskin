@@ -122,6 +122,12 @@ function round(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
+export function cutPathSvg(widthMm: number, heightMm: number): string {
+  const w = widthMm.toFixed(2);
+  const h = heightMm.toFixed(2);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${w} ${h}"><path d="M0 0 H${w} V${h} H0 Z" fill="none" stroke="#000000" stroke-width="0.25"/></svg>`;
+}
+
 export type ArtworkMeta = {
   kind: "png" | "jpeg" | "tiff" | "svg" | "pdf" | "webp" | "unknown";
   mime: string;

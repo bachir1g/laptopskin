@@ -79,8 +79,13 @@ export function CartDrawer({ locale, dict }: { locale: Locale; dict: Dictionary 
               {items.map((item) => (
                 <li key={item.key} className="flex gap-3 py-4">
                   <div className="w-20 shrink-0 overflow-hidden rounded-xl border border-ink/10 bg-paper-2">
-                    {item.svg ? (
+                    {item.artworkPath ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={`/api/files/${item.artworkPath}`} alt={item.title} className="aspect-[4/3] h-full w-full object-cover" />
+                    ) : item.svg ? (
                       <DesignArt svg={item.svg} alt={item.title} className="aspect-[4/3]" />
+                    ) : item.slug ? (
+                      <DesignArt slug={item.slug} alt={item.title} className="aspect-[4/3]" />
                     ) : (
                       <div className="grid aspect-[4/3] place-items-center text-[10px] text-muted">IMG</div>
                     )}
