@@ -443,6 +443,52 @@ const limeCircuit = (() => {
     <circle cx="980" cy="220" r="90" fill="#1E2A22"/><circle cx="980" cy="220" r="44" fill="#A8D400"/>`);
 })();
 
+// 25. Sakura Line - Japanese-art inspired ORIGINAL artwork
+const sakuraLine = (() => {
+  const r = rng(77);
+  const blossoms: string[] = [];
+  for (let i = 0; i < 15; i++) {
+    const x = 100 + r() * 1000;
+    const y = 70 + r() * 650;
+    const s = 0.5 + r() * 0.9;
+    const petals = [0, 72, 144, 216, 288]
+      .map((a) => `<ellipse cx="0" cy="-13" rx="6.5" ry="13" transform="rotate(${a})"/>`)
+      .join("");
+    blossoms.push(
+      `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})" fill="#F2B8C6" opacity="${(0.7 + r() * 0.3).toFixed(2)}">${petals}<circle r="4" fill="#D98E55"/></g>`,
+    );
+  }
+  return doc(
+    "#F7F2EA",
+    "",
+    `<path d="M-20 660 C 220 570, 330 390, 560 360 S 900 240, 1220 120" stroke="#5C4632" stroke-width="7" fill="none" stroke-linecap="round"/>
+     <path d="M420 402 C 470 342, 520 330, 566 296" stroke="#5C4632" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <path d="M760 300 C 820 350, 880 356, 940 390" stroke="#5C4632" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+     <circle cx="990" cy="640" r="160" fill="#E8D9C4" opacity="0.45"/>
+     ${blossoms.join("")}`,
+  );
+})();
+
+// 26. Cyber Circuit - cyberpunk-inspired ORIGINAL composition
+const cyberCircuit = (() => {
+  const r = rng(1337);
+  const traces: string[] = [];
+  for (let i = 0; i < 18; i++) {
+    const x = Math.floor(r() * 20) * 60;
+    const y = Math.floor(r() * 13) * 60;
+    traces.push(`<path d="M${x} ${y} h${60 + Math.floor(r() * 3) * 60} v60 h60"/>`);
+  }
+  return doc(
+    "#0A0413",
+    lg("cc1", [[0, "#FF2E88", 0.85], [1, "#18E0C0", 0.25]]),
+    `<rect width="${W}" height="${H}" fill="#0A0413"/>
+     <g stroke="url(#cc1)" stroke-width="2.4" fill="none" opacity="0.85">${traces.join("")}</g>
+     <g fill="#18E0C0"><rect x="120" y="120" width="200" height="6"/><rect x="120" y="140" width="90" height="6"/></g>
+     <g fill="#FF2E88" opacity="0.7"><rect x="760" y="560" width="300" height="4"/><rect x="820" y="578" width="160" height="4"/></g>
+     <text x="70" y="742" font-family="monospace" font-size="26" letter-spacing="12" fill="#7A5CFF">CYBER / SYSTEM</text>`,
+  );
+})();
+
 export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "monolith", titleFr: "Monolith", titleAr: "مونوليث", titleEn: "Monolith", category: "minimal", palette: ["#F2EFE6", "#141414", "#C6F135"], tags: ["minimal", "light", "editorial"], svg: monolith, popularity: 82, basePrice: 2400, featured: true },
   { slug: "quiet-desert", titleFr: "Désert Calme", titleAr: "صحراء هادئة", titleEn: "Quiet Desert", category: "minimal", palette: ["#F7F1E5", "#E2703A", "#D9A97C"], tags: ["minimal", "light", "nature"], svg: quietDesert, popularity: 74, basePrice: 2400 },
@@ -468,4 +514,6 @@ export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "deep-field", titleFr: "Champ Profond", titleAr: "الحقل العميق", titleEn: "Deep Field", category: "space", palette: ["#05070D", "#5B2EFF", "#18E0C0"], tags: ["space", "dark", "stars"], svg: deepField, popularity: 83, basePrice: 2800 },
   { slug: "carbon-weave", titleFr: "Tissage Carbone", titleAr: "نسيج الكربون", titleEn: "Carbon Weave", category: "tech", palette: ["#0C0E11", "#1A1E25", "#C6F135"], tags: ["tech", "dark", "carbon"], svg: carbonWeave, popularity: 78, basePrice: 2600 },
   { slug: "lime-circuit", titleFr: "Circuit Lime", titleAr: "دارة الليمون", titleEn: "Lime Circuit", category: "tech", palette: ["#F2F3EC", "#A8D400", "#1E2A22"], tags: ["tech", "light", "circuit"], svg: limeCircuit, popularity: 69, basePrice: 2600 },
+  { slug: "sakura-line", titleFr: "Ligne Sakura", titleAr: "خط الساكورا", titleEn: "Sakura Line", category: "artistic", palette: ["#F7F2EA", "#F2B8C6", "#5C4632"], tags: ["japanese-inspired", "floral", "light", "original"], svg: sakuraLine, popularity: 73, basePrice: 2800 },
+  { slug: "cyber-circuit", titleFr: "Cyber Circuit", titleAr: "دارة سايبر", titleEn: "Cyber Circuit", category: "tech", palette: ["#0A0413", "#FF2E88", "#18E0C0"], tags: ["cyberpunk", "circuit", "dark"], svg: cyberCircuit, popularity: 76, basePrice: 2800 },
 ];

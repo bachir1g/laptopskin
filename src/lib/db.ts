@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import fs from "node:fs";
 import path from "node:path";
 import { SCHEMA_SQL } from "./schema";
-import { seedDatabase } from "./seed";
+import { SEED_VERSION, applySeedUpdates, seedDatabase } from "./seed";
 
 type SQLInput = string | number | bigint | null | Uint8Array;
 
@@ -17,7 +17,12 @@ function createDb(): DatabaseSync {
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA_SQL);
   const row = db.prepare("SELECT COUNT(*) AS c FROM brands").get() as { c: number };
-  if (row.c === 0) seedDatabase(db);
+  if (row.c === 0) {
+    seedDatabase(db);
+  } else {
+    const version = db.prepare("SELECT value FROM settings WHERE key = 'seed_version'").get() as { value: string } | undefined;
+    if (Number(version?.value ?? 0) < SEED_VERSION) applySeedUpdates(db);
+  }
   return db;
 }
 

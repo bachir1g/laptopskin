@@ -37,6 +37,9 @@ const finishBackground: Record<string, string> = {
   glossy: "linear-gradient(135deg,#3A4653 0%,#AEB9C4 45%,#1E2530 60%,#5C6B7A 100%)",
   carbon: "repeating-linear-gradient(45deg,#181C22 0 6px,#222831 6px 12px)",
   textured: "radial-gradient(circle at 30% 30%, #2B3138, #14181D)",
+  embossed: "radial-gradient(circle at 30% 30%, #3A4149, #14181D), repeating-linear-gradient(45deg, transparent 0 4px, rgba(255,255,255,0.05) 4px 8px)",
+  holographic: "linear-gradient(120deg,#FFB3D1 0%,#A8E7FF 25%,#C6F135 50%,#C7A8FF 75%,#FFD9A0 100%)",
+  transparent: "linear-gradient(135deg,rgba(255,255,255,0.65),rgba(210,220,225,0.35)), repeating-linear-gradient(45deg, rgba(0,0,0,0.06) 0 2px, transparent 2px 10px)",
 };
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {

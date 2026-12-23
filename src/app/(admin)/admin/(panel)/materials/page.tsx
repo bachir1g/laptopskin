@@ -48,6 +48,9 @@ export default async function AdminMaterialsPage({ searchParams }: { searchParam
               <option value="glossy">glossy</option>
               <option value="carbon">carbon</option>
               <option value="textured">textured</option>
+              <option value="embossed">embossed</option>
+              <option value="holographic">holographic</option>
+              <option value="transparent">transparent</option>
             </select>
             <input name="priceDelta" type="number" step={50} defaultValue={0} placeholder="Supplément DZD" className={`${input} h-9 w-full`} />
             <button type="submit" className="h-9 w-full rounded-full bg-lime text-[11.5px] font-bold text-ink">Ajouter</button>
