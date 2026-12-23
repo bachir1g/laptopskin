@@ -489,6 +489,196 @@ const cyberCircuit = (() => {
   );
 })();
 
+// 27. Horizon Line - minimal / light
+const horizonLine = doc(
+  "#F3EFE6",
+  lg("hl", [[0, "#E9D7BE"], [1, "#F3EFE6"]]),
+  `<rect y="472" width="${W}" height="${H - 472}" fill="url(#hl)"/>
+   <line x1="80" y1="472" x2="1120" y2="472" stroke="#1C1C1C" stroke-width="2"/>
+   <path d="M774 472 a86 86 0 0 1 172 0 Z" fill="#D98E55"/>
+   <text x="80" y="120" font-family="Helvetica, Arial, sans-serif" font-size="24" letter-spacing="12" fill="#1C1C1C">HORIZON / 01</text>
+   <circle cx="1120" cy="120" r="6" fill="#1C1C1C"/>`,
+);
+
+// 28. Cedar - nature / dark
+const cedar = (() => {
+  const r = rng(19);
+  const tree = (x: number, y: number, s: number, c: string) =>
+    `<g fill="${c}">
+       <path d="M${x} ${y - 150 * s} l${-40 * s} ${56 * s} h${80 * s} Z"/>
+       <path d="M${x} ${y - 108 * s} l${-31 * s} ${48 * s} h${62 * s} Z"/>
+       <path d="M${x} ${y - 70 * s} l${-23 * s} ${40 * s} h${46 * s} Z"/>
+       <rect x="${x - 3 * s}" y="${y - 32 * s}" width="${6 * s}" height="${34 * s}"/>
+     </g>`;
+  const trees: string[] = [];
+  for (let i = 0; i < 8; i++) {
+    const x = 90 + i * 145 + r() * 30;
+    const s = 0.7 + r() * 0.8;
+    trees.push(tree(x, 720 + r() * 30, s, i % 2 ? "#0B1F19" : "#123128"));
+  }
+  return doc(
+    "#0B1F19",
+    `${lg("cd", [[0, "#16382E"], [1, "#07130F"]])}${rg("moon", [[0, "#F4F1EA", 0.95], [1, "#F4F1EA", 0]])}`,
+    `<rect width="${W}" height="${H}" fill="url(#cd)"/>
+     <circle cx="930" cy="180" r="170" fill="url(#moon)"/>
+     <circle cx="930" cy="180" r="74" fill="#F4F1EA" opacity="0.92"/>
+     <g fill="#F4F1EA" opacity="0.6"><circle cx="180" cy="120" r="2"/><circle cx="340" cy="200" r="1.4"/><circle cx="520" cy="90" r="1.8"/><circle cx="700" cy="240" r="1.4"/></g>
+     ${trees.join("")}`,
+  );
+})();
+
+// 29. Medina Arches - artistic / cultural
+const medinaArches = (() => {
+  const arch = (x: number, y: number, w: number, h: number, stroke: string, inner: string) =>
+    `<path d="M${x} ${y} v${-h + w / 2} a${w / 2} ${w / 2} 0 0 1 ${w} 0 v${h - w / 2}" fill="none" stroke="${stroke}" stroke-width="4"/>
+     <path d="M${x + 18} ${y} v${-h + w / 2 + 18} a${w / 2 - 18} ${w / 2 - 18} 0 0 1 ${w - 36} 0 v${h - w / 2 - 18}" fill="${inner}" opacity="0.35"/>`;
+  const arches = [0, 1, 2, 3].map((i) =>
+    arch(120 + i * 250, 660, 170, i % 2 ? 300 : 380, "#8C3B2A", "#D98E55"),
+  );
+  return doc(
+    "#F2E8D8",
+    "",
+    `<rect width="${W}" height="${H}" fill="#F2E8D8"/>
+     <pattern id="ma-dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="13" cy="13" r="1.2" fill="#8C3B2A" opacity="0.25"/></pattern>
+     <rect width="${W}" height="${H}" fill="url(#ma-dots)"/>
+     ${arches.join("")}
+     <line x1="80" y1="680" x2="1120" y2="680" stroke="#8C3B2A" stroke-width="3"/>
+     <text x="600" y="130" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="16" text-anchor="middle" fill="#5C4632">MÉDINA</text>`,
+  );
+})();
+
+// 30. Lime Pulse - tech / dark
+const limePulse = (() => {
+  const pts: string[] = [];
+  for (let x = 0; x <= W; x += 20) {
+    const y = 400 + Math.sin(x / 46) * (60 + Math.sin(x / 220) * 90);
+    pts.push(`${x} ${y.toFixed(1)}`);
+  }
+  return doc(
+    "#0A0D0A",
+    `${lg("lp", [[0, "#C6F135"], [0.5, "#18E0C0"], [1, "#C6F135"]])}
+     <pattern id="lp-dots" width="40" height="40" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="#1E2A1E"/></pattern>`,
+    `<rect width="${W}" height="${H}" fill="#0A0D0A"/>
+     <rect width="${W}" height="${H}" fill="url(#lp-dots)"/>
+     <polyline points="${pts.join(" ")}" fill="none" stroke="url(#lp)" stroke-width="7" stroke-linejoin="round"/>
+     <polyline points="${pts.join(" ")}" fill="none" stroke="#C6F135" stroke-width="1.5" opacity="0.5" transform="translate(0 44)"/>
+     <g fill="#C6F135"><rect x="80" y="80" width="130" height="8"/><rect x="80" y="100" width="60" height="8"/></g>
+     <text x="80" y="740" font-family="monospace" font-size="22" letter-spacing="10" fill="#53703A">SIGNAL / LIME</text>`,
+  );
+})();
+
+// 31. Noir Vinyl - minimal / dark
+const noirVinyl = doc(
+  "#0B0B0C",
+  `${rg("nv", [[0, "#2A2A2D"], [0.75, "#141416"], [1, "#0B0B0C"]])}`,
+  `<rect width="${W}" height="${H}" fill="#0B0B0C"/>
+   <circle cx="780" cy="400" r="330" fill="url(#nv)"/>
+   ${Array.from({ length: 18 }, (_, i) => `<circle cx="780" cy="400" r="${110 + i * 12}" fill="none" stroke="#1E1E21" stroke-width="1.4"/>`).join("")}
+   <circle cx="780" cy="400" r="96" fill="#D98E55"/>
+   <circle cx="780" cy="400" r="60" fill="#0B0B0C" opacity="0.25"/>
+   <circle cx="780" cy="400" r="7" fill="#0B0B0C"/>
+   <path d="M560 250 a 300 300 0 0 1 140 -120" stroke="#F4F1EA" stroke-width="2" opacity="0.25" fill="none"/>
+   <text x="110" y="400" font-family="Helvetica, Arial, sans-serif" font-size="26" letter-spacing="20" fill="#F4F1EA" opacity="0.8" transform="rotate(-90 110 400)">SIDE A · 33 RPM</text>`,
+);
+
+// 32. Solar Grid - geometric / warm
+const solarGrid = (() => {
+  const grid: string[] = [];
+  for (let x = 0; x <= W; x += 80) grid.push(`<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`);
+  for (let y = 0; y <= H; y += 80) grid.push(`<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`);
+  return doc(
+    "#F6EBDD",
+    "",
+    `<rect width="${W}" height="${H}" fill="#F6EBDD"/>
+     <path d="M1200 0 A 520 520 0 0 0 680 520 L1200 520 Z" fill="#D98E55"/>
+     <path d="M1200 0 A 360 360 0 0 0 840 360 L1200 360 Z" fill="#B9663D"/>
+     <g stroke="#1C1C1C" stroke-width="0.7" opacity="0.35">${grid.join("")}</g>
+     <g stroke="#1C1C1C" stroke-width="2.4" opacity="0.9"><line x1="0" y1="520" x2="1200" y2="520"/><line x1="680" y1="0" x2="680" y2="520"/></g>
+     <rect x="80" y="600" width="150" height="14" fill="#1C1C1C"/>
+     <rect x="80" y="628" width="90" height="14" fill="#1C1C1C"/>
+     <text x="80" y="110" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="12" fill="#1C1C1C">SOLAR GRID</text>`,
+  );
+})();
+
+// 33. Koi Drift - anime-inspired ORIGINAL artwork
+const koiDrift = (() => {
+  const koi = (x: number, y: number, s: number, rot: number, body: string, fin: string) =>
+    `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})">
+       <path d="M0 0 C 70 -56, 200 -64, 260 0 C 200 64, 70 56, 0 0 Z" fill="${body}" opacity="0.75" stroke="#123A4A" stroke-width="2.5"/>
+       <path d="M260 0 C 292 -36, 330 -44, 352 -16 C 330 16, 300 28, 260 0 Z" fill="${fin}" opacity="0.85" stroke="#123A4A" stroke-width="2.5"/>
+       <circle cx="70" cy="-10" r="5" fill="#123A4A"/>
+       <path d="M120 -30 q 30 18 30 30 q 0 12 -30 30" fill="none" stroke="#123A4A" stroke-width="2" opacity="0.6"/>
+     </g>`;
+  return doc(
+    "#EAF2F1",
+    `${lg("kd", [[0, "#DCEAEA"], [1, "#F4F8F7"]])}`,
+    `<rect width="${W}" height="${H}" fill="url(#kd)"/>
+     ${[0, 1, 2, 3].map((i) => `<circle cx="${300 + i * 60}" cy="${220 + i * 40}" r="${60 + i * 50}" fill="none" stroke="#123A4A" stroke-width="1.2" opacity="${0.35 - i * 0.06}"/>`).join("")}
+     ${koi(430, 420, 1.15, -14, "#F2B8C6", "#E88FA8")}
+     ${koi(760, 560, 0.8, 168, "#F7D9C4", "#E8B08C")}
+     <g fill="#123A4A" opacity="0.5"><circle cx="1000" cy="180" r="4"/><circle cx="1050" cy="230" r="2.6"/><circle cx="980" cy="260" r="2"/></g>`,
+  );
+})();
+
+// 34. Petrol Glitch - gaming / dark
+const petrolGlitch = (() => {
+  const r = rng(505);
+  const bars: string[] = [];
+  const colors = ["#18E0C0", "#FF2E88", "#2B4BFF", "#C6F135"];
+  for (let i = 0; i < 40; i++) {
+    const y = r() * H;
+    const h = 2 + r() * 16;
+    const x = r() * 500;
+    const w = 200 + r() * 700;
+    bars.push(`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" fill="${colors[Math.floor(r() * colors.length)]}" opacity="${(0.15 + r() * 0.5).toFixed(2)}"/>`);
+  }
+  return doc(
+    "#080A12",
+    `${lg("pg", [[0, "#18E0C0", 0.9], [1, "#2B4BFF", 0.2]])}`,
+    `<rect width="${W}" height="${H}" fill="#080A12"/>
+     ${bars.join("")}
+     <g font-family="Helvetica, Arial, sans-serif" font-size="120" font-weight="bold" letter-spacing="8">
+       <text x="104" y="452" fill="#FF2E88" opacity="0.7">GLITCH</text>
+       <text x="96" y="440" fill="#18E0C0" opacity="0.7">GLITCH</text>
+       <text x="100" y="446" fill="#F4F1EA">GLITCH</text>
+     </g>
+     <rect x="0" y="520" width="${W}" height="3" fill="url(#pg)"/>`,
+  );
+})();
+
+// 35. Dune Line - artistic / light
+const duneLine = doc(
+  "#F6F1E7",
+  "",
+  `<rect width="${W}" height="${H}" fill="#F6F1E7"/>
+   <circle cx="870" cy="250" r="120" fill="none" stroke="#D98E55" stroke-width="3"/>
+   <path d="M-20 560 C 180 560, 220 420, 420 430 S 720 600, 900 520 S 1080 360, 1220 380" fill="none" stroke="#1C1C1C" stroke-width="3.5" stroke-linecap="round"/>
+   <path d="M-20 640 C 220 640, 300 500, 520 520 S 820 680, 1000 600 S 1120 480, 1220 500" fill="none" stroke="#1C1C1C" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+   <circle cx="420" cy="430" r="5" fill="#D98E55"/>
+   <text x="80" y="140" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="14" fill="#1C1C1C">UNE SEULE LIGNE</text>
+   <text x="80" y="740" font-family="Helvetica, Arial, sans-serif" font-size="16" letter-spacing="8" fill="#6E6A61">DUNE / SAHARA</text>`,
+);
+
+// 36. Atlas Bloom - nature / warm
+const atlasBloom = (() => {
+  const petals: string[] = [];
+  const colors = ["#D98E55", "#C96B43", "#8C9A8E", "#E8C547", "#8C3B2A"];
+  for (let i = 0; i < 14; i++) {
+    const a = (360 / 14) * i;
+    petals.push(
+      `<ellipse cx="0" cy="-130" rx="52" ry="130" transform="rotate(${a})" fill="${colors[i % colors.length]}" opacity="0.55" stroke="#3D2A1C" stroke-width="2"/>`,
+    );
+  }
+  return doc(
+    "#F4EDE0",
+    "",
+    `<rect width="${W}" height="${H}" fill="#F4EDE0"/>
+     <g transform="translate(600 400)">${petals.join("")}<circle r="72" fill="#1E2A22"/><circle r="30" fill="#C6F135"/></g>
+     <circle cx="600" cy="400" r="300" fill="none" stroke="#3D2A1C" stroke-width="1.4" opacity="0.35"/>
+     <circle cx="600" cy="400" r="340" fill="none" stroke="#3D2A1C" stroke-width="1" opacity="0.2"/>`,
+  );
+})();
+
 export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "monolith", titleFr: "Monolith", titleAr: "مونوليث", titleEn: "Monolith", category: "minimal", palette: ["#F2EFE6", "#141414", "#C6F135"], tags: ["minimal", "light", "editorial"], svg: monolith, popularity: 82, basePrice: 2400, featured: true },
   { slug: "quiet-desert", titleFr: "Désert Calme", titleAr: "صحراء هادئة", titleEn: "Quiet Desert", category: "minimal", palette: ["#F7F1E5", "#E2703A", "#D9A97C"], tags: ["minimal", "light", "nature"], svg: quietDesert, popularity: 74, basePrice: 2400 },
@@ -516,4 +706,14 @@ export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "lime-circuit", titleFr: "Circuit Lime", titleAr: "دارة الليمون", titleEn: "Lime Circuit", category: "tech", palette: ["#F2F3EC", "#A8D400", "#1E2A22"], tags: ["tech", "light", "circuit"], svg: limeCircuit, popularity: 69, basePrice: 2600 },
   { slug: "sakura-line", titleFr: "Ligne Sakura", titleAr: "خط الساكورا", titleEn: "Sakura Line", category: "artistic", palette: ["#F7F2EA", "#F2B8C6", "#5C4632"], tags: ["japanese-inspired", "floral", "light", "original"], svg: sakuraLine, popularity: 73, basePrice: 2800 },
   { slug: "cyber-circuit", titleFr: "Cyber Circuit", titleAr: "دارة سايبر", titleEn: "Cyber Circuit", category: "tech", palette: ["#0A0413", "#FF2E88", "#18E0C0"], tags: ["cyberpunk", "circuit", "dark"], svg: cyberCircuit, popularity: 76, basePrice: 2800 },
+  { slug: "horizon-line", titleFr: "Ligne d'Horizon", titleAr: "خط الأفق", titleEn: "Horizon Line", category: "minimal", palette: ["#F3EFE6", "#E9D7BE", "#D98E55"], tags: ["minimal", "light", "landscape"], svg: horizonLine, popularity: 67, basePrice: 2400 },
+  { slug: "cedar", titleFr: "Cèdre", titleAr: "غابة الأرز", titleEn: "Cedar", category: "nature", palette: ["#0B1F19", "#16382E", "#F4F1EA"], tags: ["nature", "dark", "forest"], svg: cedar, popularity: 65, basePrice: 2800 },
+  { slug: "medina-arches", titleFr: "Arches de la Médina", titleAr: "أقواس المدينة", titleEn: "Medina Arches", category: "artistic", palette: ["#F2E8D8", "#8C3B2A", "#D98E55"], tags: ["heritage", "warm", "architecture"], svg: medinaArches, popularity: 72, basePrice: 2800 },
+  { slug: "lime-pulse", titleFr: "Impulsion Lime", titleAr: "نبض الليمون", titleEn: "Lime Pulse", category: "tech", palette: ["#0A0D0A", "#C6F135", "#18E0C0"], tags: ["tech", "dark", "wave"], svg: limePulse, popularity: 81, basePrice: 2600 },
+  { slug: "noir-vinyl", titleFr: "Vinyle Noir", titleAr: "أسطوانة سوداء", titleEn: "Noir Vinyl", category: "minimal", palette: ["#0B0B0C", "#D98E55", "#F4F1EA"], tags: ["minimal", "dark", "music"], svg: noirVinyl, popularity: 70, basePrice: 2400 },
+  { slug: "solar-grid", titleFr: "Grille Solaire", titleAr: "شبكة الشمس", titleEn: "Solar Grid", category: "geometric", palette: ["#F6EBDD", "#D98E55", "#B9663D"], tags: ["geometric", "warm", "grid"], svg: solarGrid, popularity: 74, basePrice: 2600 },
+  { slug: "koi-drift", titleFr: "Dérive Koi", titleAr: "رقصة الكوي", titleEn: "Koi Drift", category: "anime", palette: ["#EAF2F1", "#F2B8C6", "#123A4A"], tags: ["anime-inspired", "original", "light", "japanese-inspired"], svg: koiDrift, popularity: 79, basePrice: 2800 },
+  { slug: "petrol-glitch", titleFr: "Glitch Pétrole", titleAr: "غليتش", titleEn: "Petrol Glitch", category: "gaming", palette: ["#080A12", "#18E0C0", "#FF2E88"], tags: ["gaming", "dark", "glitch"], svg: petrolGlitch, popularity: 84, basePrice: 2800 },
+  { slug: "dune-line", titleFr: "Ligne de Dune", titleAr: "خط الكثبان", titleEn: "Dune Line", category: "artistic", palette: ["#F6F1E7", "#1C1C1C", "#D98E55"], tags: ["artistic", "light", "line"], svg: duneLine, popularity: 62, basePrice: 2400 },
+  { slug: "atlas-bloom", titleFr: "Floraison Atlas", titleAr: "زهرة الأطلس", titleEn: "Atlas Bloom", category: "nature", palette: ["#F4EDE0", "#D98E55", "#1E2A22"], tags: ["nature", "warm", "floral"], svg: atlasBloom, popularity: 68, basePrice: 2800 },
 ];
