@@ -679,6 +679,144 @@ const atlasBloom = (() => {
   );
 })();
 
+// 37. Hero Mask - superhero-inspired ORIGINAL emblem (no character)
+const heroMask = doc(
+  "#0E0F12",
+  rg("hm", [[0, "#C0392B", 0.75], [1, "#0E0F12", 0]]),
+  `<rect width="${W}" height="${H}" fill="#0E0F12"/>
+   <circle cx="600" cy="400" r="380" fill="url(#hm)"/>
+   <g transform="translate(600 400)">
+     <path d="M0 -150 C 110 -150 170 -60 150 40 C 130 140 60 190 0 190 C -60 190 -130 140 -150 40 C -170 -60 -110 -150 0 -150 Z" fill="#14161A" stroke="#C0392B" stroke-width="8"/>
+     <path d="M-110 0 C -70 -52 -28 -52 -6 0 C -28 42 -70 42 -110 0 Z" fill="#C0392B"/>
+     <path d="M110 0 C 70 -52 28 -52 6 0 C 28 42 70 42 110 0 Z" fill="#C0392B"/>
+     <path d="M-16 112 L 0 132 L 16 112" stroke="#C0392B" stroke-width="6" fill="none"/>
+     <path d="M-40 60 h80" stroke="#C0392B" stroke-width="3" opacity="0.6"/>
+   </g>
+   <g stroke="#C0392B" stroke-width="2" opacity="0.45"><path d="M40 700 H 320"/><path d="M880 120 H 1160"/><path d="M40 720 H 180"/></g>`,
+);
+
+// 38. Neon Samurai - anime-inspired ORIGINAL line art
+const neonSamurai = doc(
+  "#0B0714",
+  `${lg("ns", [[0, "#FF2E88"], [1, "#FF8A3D"]])}
+   <filter id="nsglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>`,
+  `<rect width="${W}" height="${H}" fill="#0B0714"/>
+   <circle cx="600" cy="330" r="205" fill="url(#ns)" opacity="0.85"/>
+   <circle cx="600" cy="330" r="205" fill="url(#ns)" opacity="0.5" filter="url(#nsglow)"/>
+   <g transform="translate(600 400)" fill="none" stroke="#F4F1EA" stroke-width="4" stroke-linejoin="round">
+     <path d="M-150 20 C -150 -90 -80 -155 0 -155 C 80 -155 150 -90 150 20" fill="#0B0714"/>
+     <path d="M-176 10 C -126 -55 -44 -72 0 -72 C 44 -72 126 -55 176 10"/>
+     <path d="M-128 -95 C -64 -132 64 -132 128 -95"/>
+     <path d="M-64 20 h128"/>
+     <path d="M-34 20 v64 M 34 20 v64"/>
+     <path d="M-176 10 l-34 52 M 176 10 l34 52"/>
+     <path d="M-20 84 q 20 18 40 0"/>
+   </g>
+   <g stroke="#F4F1EA" opacity="0.22"><path d="M0 650 H 1200"/><path d="M0 664 H 1200"/></g>
+   <text x="70" y="730" font-family="monospace" font-size="22" letter-spacing="12" fill="#FF8A3D" opacity="0.9">BUSHIDO / NEON</text>`,
+);
+
+// 39. Racing Livery - motorsport-inspired original graphics
+const racingLivery = doc(
+  "#F2EFE6",
+  lg("rl", [[0, "#C0392B"], [1, "#7A2318"]]),
+  `<rect width="${W}" height="${H}" fill="#F2EFE6"/>
+   <path d="M0 0 H 420 L 250 ${H} H 0 Z" fill="#141414"/>
+   <path d="M440 0 H 510 L 340 ${H} H 270 Z" fill="url(#rl)"/>
+   <path d="M530 0 H 566 L 396 ${H} H 360 Z" fill="#C6F135"/>
+   <g fill="#141414">
+     <text x="70" y="190" font-family="Helvetica, Arial, sans-serif" font-size="150" font-weight="bold">27</text>
+     <text x="76" y="226" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="10">LAMSA RACING</text>
+   </g>
+   <g fill="#F2EFE6" opacity="0.85"><text x="70" y="720" font-family="Helvetica, Arial, sans-serif" font-size="18" letter-spacing="6">SÉRIE · PISTE</text></g>
+   <circle cx="940" cy="560" r="110" fill="#141414" opacity="0.06"/>
+   <circle cx="940" cy="560" r="70" fill="none" stroke="#141414" stroke-width="2" opacity="0.25"/>`,
+);
+
+// 40. Galaxy Tiger - anime-inspired ORIGINAL animal art
+const galaxyTiger = (() => {
+  const r = rng(333);
+  const stars: string[] = [];
+  for (let i = 0; i < 90; i++) {
+    stars.push(
+      `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H).toFixed(0)}" r="${(0.6 + r() * 1.8).toFixed(1)}" fill="#F4F1EA" opacity="${(0.25 + r() * 0.6).toFixed(2)}"/>`,
+    );
+  }
+  return doc(
+    "#070B18",
+    `${rg("gt", [[0, "#2B1B4D"], [1, "#070B18"]])}${rg("gta", [[0, "#18E0C0", 0.25], [1, "#18E0C0", 0]])}`,
+    `<rect width="${W}" height="${H}" fill="url(#gt)"/>
+     <circle cx="900" cy="240" r="300" fill="url(#gta)"/>
+     ${stars.join("")}
+     <g transform="translate(600 410)" fill="none" stroke="#F4F1EA" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+       <path d="M-120 -88 L -92 -152 L -38 -110" fill="#070B18"/>
+       <path d="M120 -88 L 92 -152 L 38 -110" fill="#070B18"/>
+       <path d="M-112 -66 C -146 -6 -122 66 -58 104 C -18 128 18 128 58 104 C 122 66 146 -6 112 -66 C 72 -108 -72 -108 -112 -66 Z" fill="#070B18"/>
+       <path d="M-122 -20 L -88 -20 M -132 18 L -98 18 M -120 54 L -90 54" stroke-width="5"/>
+       <path d="M122 -20 L 88 -20 M 132 18 L 98 18 M 120 54 L 90 54" stroke-width="5"/>
+       <path d="M-60 -12 q 22 -16 44 0 q -22 14 -44 0 Z" fill="#18E0C0"/>
+       <path d="M16 -12 q 22 -16 44 0 q -22 14 -44 0 Z" fill="#18E0C0"/>
+       <path d="M-16 26 L 16 26 L 0 42 Z" fill="#F4F1EA"/>
+       <path d="M-44 48 q 44 36 88 0"/>
+       <path d="M0 42 v 22"/>
+     </g>`,
+  );
+})();
+
+// 41. Dragon Line - Japanese-inspired ORIGINAL line art
+const dragonLine = doc(
+  "#F4EFE4",
+  "",
+  `<rect width="${W}" height="${H}" fill="#F4EFE4"/>
+   <circle cx="960" cy="210" r="150" fill="#C0392B" opacity="0.9"/>
+   <path d="M80 640 C 240 680 300 500 200 440 C 100 380 160 240 300 270 C 440 300 430 130 610 150 C 760 166 800 310 940 310 C 1060 310 1070 190 1120 140" fill="none" stroke="#1C1C1C" stroke-width="7" stroke-linecap="round"/>
+   <path d="M80 640 C 110 600 170 600 210 620" fill="none" stroke="#1C1C1C" stroke-width="5"/>
+   <g fill="none" stroke="#1C1C1C" stroke-width="2.5" opacity="0.7">
+     <path d="M250 300 q 30 -30 60 -6"/><path d="M330 250 q 34 -22 58 8"/><path d="M470 200 q 30 -26 62 0"/>
+     <path d="M650 180 q 26 -30 60 -6"/><path d="M780 240 q 30 -24 62 4"/><path d="M880 300 q 28 -24 58 2"/>
+   </g>
+   <g transform="translate(1120 140)" fill="#F4EFE4" stroke="#1C1C1C" stroke-width="5">
+     <circle r="30"/>
+     <circle cx="-8" cy="-4" r="3" fill="#1C1C1C" stroke="none"/>
+     <path d="M-22 -30 q -10 -26 8 -34 M 22 -30 q 10 -26 -8 -34" fill="none"/>
+   </g>
+   <g stroke="#1C1C1C" stroke-width="2" opacity="0.4" fill="none">
+     <path d="M0 720 q 40 -18 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0 t 80 0"/>
+   </g>`,
+);
+
+// 42. Anime Sky - anime-inspired ORIGINAL scenery
+const animeSky = (() => {
+  const r = rng(808);
+  const clouds: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const x = 80 + r() * 1000;
+    const y = 120 + r() * 300;
+    const s = 0.6 + r();
+    clouds.push(
+      `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})" fill="#FFF6EC" opacity="0.9"><ellipse cx="0" cy="0" rx="90" ry="26"/><ellipse cx="-40" cy="-14" rx="46" ry="24"/><ellipse cx="42" cy="-10" rx="52" ry="22"/></g>`,
+    );
+  }
+  const dots: string[] = [];
+  for (let y = 620; y < H; y += 16) {
+    for (let x = 0; x < W; x += 16) {
+      if ((x + y) % 32 === 0) dots.push(`<circle cx="${x}" cy="${y}" r="2.2" fill="#1C2A44" opacity="0.5"/>`);
+    }
+  }
+  return doc(
+    "#BFD8EA",
+    lg("as", [[0, "#7FB2D9"], [0.55, "#BFD8EA"], [1, "#F6D7B8"]]),
+    `<rect width="${W}" height="${H}" fill="url(#as)"/>
+     <circle cx="300" cy="230" r="90" fill="#FFF1D6" opacity="0.95"/>
+     <path d="M0 560 L 240 300 L 460 560 Z" fill="#5B7C9E" opacity="0.25"/>
+     <path d="M400 560 L 700 260 L 1000 560 Z" fill="#5B7C9E" opacity="0.18"/>
+     ${clouds.join("")}
+     <g stroke="#1C2A44" stroke-width="2.4" opacity="0.8"><path d="M760 220 q 14 -12 28 0 q 14 -12 28 0"/><path d="M840 260 q 10 -9 20 0 q 10 -9 20 0"/></g>
+     <g shape-rendering="crispEdges">${dots.join("")}</g>
+     <text x="70" y="740" font-family="Helvetica, Arial, sans-serif" font-size="22" letter-spacing="10" fill="#1C2A44" opacity="0.6">SKY / MANGA</text>`,
+  );
+})();
+
 export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "monolith", titleFr: "Monolith", titleAr: "مونوليث", titleEn: "Monolith", category: "minimal", palette: ["#F2EFE6", "#141414", "#C6F135"], tags: ["minimal", "light", "editorial"], svg: monolith, popularity: 82, basePrice: 2400, featured: true },
   { slug: "quiet-desert", titleFr: "Désert Calme", titleAr: "صحراء هادئة", titleEn: "Quiet Desert", category: "minimal", palette: ["#F7F1E5", "#E2703A", "#D9A97C"], tags: ["minimal", "light", "nature"], svg: quietDesert, popularity: 74, basePrice: 2400 },
@@ -716,4 +854,10 @@ export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "petrol-glitch", titleFr: "Glitch Pétrole", titleAr: "غليتش", titleEn: "Petrol Glitch", category: "gaming", palette: ["#080A12", "#18E0C0", "#FF2E88"], tags: ["gaming", "dark", "glitch"], svg: petrolGlitch, popularity: 84, basePrice: 2800 },
   { slug: "dune-line", titleFr: "Ligne de Dune", titleAr: "خط الكثبان", titleEn: "Dune Line", category: "artistic", palette: ["#F6F1E7", "#1C1C1C", "#D98E55"], tags: ["artistic", "light", "line"], svg: duneLine, popularity: 62, basePrice: 2400 },
   { slug: "atlas-bloom", titleFr: "Floraison Atlas", titleAr: "زهرة الأطلس", titleEn: "Atlas Bloom", category: "nature", palette: ["#F4EDE0", "#D98E55", "#1E2A22"], tags: ["nature", "warm", "floral"], svg: atlasBloom, popularity: 68, basePrice: 2800 },
+  { slug: "hero-mask", titleFr: "Masque Héro", titleAr: "قناع البطل", titleEn: "Hero Mask", category: "artistic", palette: ["#0E0F12", "#C0392B", "#14161A"], tags: ["superhero-inspired", "original", "dark"], svg: heroMask, popularity: 87, basePrice: 2800, featured: true },
+  { slug: "neon-samurai", titleFr: "Samouraï Néon", titleAr: "الساموراي النيوني", titleEn: "Neon Samurai", category: "anime", palette: ["#0B0714", "#FF2E88", "#FF8A3D"], tags: ["anime-inspired", "original", "dark", "japanese-inspired"], svg: neonSamurai, popularity: 89, basePrice: 2800, featured: true },
+  { slug: "racing-livery", titleFr: "Livrée Racing", titleAr: "طلاء السباق", titleEn: "Racing Livery", category: "automotive", palette: ["#F2EFE6", "#141414", "#C0392B"], tags: ["motorsport", "racing", "bold"], svg: racingLivery, popularity: 78, basePrice: 2800 },
+  { slug: "galaxy-tiger", titleFr: "Tigre Galaxie", titleAr: "نمر المجرة", titleEn: "Galaxy Tiger", category: "anime", palette: ["#070B18", "#18E0C0", "#2B1B4D"], tags: ["anime-inspired", "original", "dark", "animal"], svg: galaxyTiger, popularity: 86, basePrice: 2800 },
+  { slug: "dragon-line", titleFr: "Ligne de Dragon", titleAr: "خط التنين", titleEn: "Dragon Line", category: "artistic", palette: ["#F4EFE4", "#1C1C1C", "#C0392B"], tags: ["japanese-inspired", "original", "light", "line"], svg: dragonLine, popularity: 76, basePrice: 2800 },
+  { slug: "anime-sky", titleFr: "Ciel Manga", titleAr: "سماء المانغا", titleEn: "Anime Sky", category: "anime", palette: ["#BFD8EA", "#FFF6EC", "#1C2A44"], tags: ["anime-inspired", "original", "light", "sky"], svg: animeSky, popularity: 74, basePrice: 2600 },
 ];

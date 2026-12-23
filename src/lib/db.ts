@@ -8,6 +8,17 @@ type SQLInput = string | number | bigint | null | Uint8Array;
 
 const globalForDb = globalThis as unknown as { __lamsaDb?: DatabaseSync };
 
+let seedChecked = false;
+
+function ensureSeedVersion(db: DatabaseSync) {
+  if (seedChecked) return;
+  seedChecked = true;
+  const version = db.prepare("SELECT value FROM settings WHERE key = 'seed_version'").get() as
+    | { value: string }
+    | undefined;
+  if (Number(version?.value ?? 0) < SEED_VERSION) applySeedUpdates(db);
+}
+
 function createDb(): DatabaseSync {
   const dataDir = process.env.DATA_DIR || path.join(process.cwd(), "storage");
   fs.mkdirSync(dataDir, { recursive: true });
@@ -17,17 +28,13 @@ function createDb(): DatabaseSync {
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA_SQL);
   const row = db.prepare("SELECT COUNT(*) AS c FROM brands").get() as { c: number };
-  if (row.c === 0) {
-    seedDatabase(db);
-  } else {
-    const version = db.prepare("SELECT value FROM settings WHERE key = 'seed_version'").get() as { value: string } | undefined;
-    if (Number(version?.value ?? 0) < SEED_VERSION) applySeedUpdates(db);
-  }
+  if (row.c === 0) seedDatabase(db);
   return db;
 }
 
 export function getDb(): DatabaseSync {
   if (!globalForDb.__lamsaDb) globalForDb.__lamsaDb = createDb();
+  ensureSeedVersion(globalForDb.__lamsaDb);
   return globalForDb.__lamsaDb;
 }
 
