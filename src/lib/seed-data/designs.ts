@@ -939,6 +939,112 @@ const projector = doc(
    <text x="70" y="730" font-family="Helvetica, Arial, sans-serif" font-size="24" letter-spacing="14" fill="#8A97A5">PROJECTOR / 02</text>`,
 );
 
+// 52. Crimson Void - bold organic abstract (original)
+const crimsonVoid = (() => {
+  const r = rng(777);
+  const tendrils: string[] = [];
+  for (let i = 0; i < 70; i++) {
+    const angle = r() * Math.PI * 2;
+    const len = 240 + r() * 520;
+    const x1 = 600 + Math.cos(angle) * 60;
+    const y1 = 400 + Math.sin(angle) * 60;
+    const x2 = 600 + Math.cos(angle + 0.22) * len;
+    const y2 = 400 + Math.sin(angle + 0.22) * len;
+    const mx = 600 + Math.cos(angle - 0.14) * len * 0.52;
+    const my = 400 + Math.sin(angle - 0.14) * len * 0.52;
+    tendrils.push(
+      `<path d="M${x1.toFixed(0)} ${y1.toFixed(0)} Q ${mx.toFixed(0)} ${my.toFixed(0)} ${x2.toFixed(0)} ${y2.toFixed(0)}" stroke="${i % 3 ? "#C0161D" : "#E63946"}" stroke-width="${(1 + r() * 5).toFixed(1)}" fill="none" opacity="${(0.3 + r() * 0.6).toFixed(2)}"/>`,
+    );
+  }
+  return doc(
+    "#120305",
+    `${rg("cv", [[0, "#2A0508"], [0.5, "#120305"], [1, "#070102"]])}${rg("cvglow", [[0, "#E63946", 0.5], [1, "#E63946", 0]])}`,
+    `<rect width="${W}" height="${H}" fill="url(#cv)"/>
+     <rect width="${W}" height="${H}" fill="url(#cvglow)"/>
+     ${tendrils.join("")}
+     <circle cx="600" cy="400" r="90" fill="#050102"/>
+     <circle cx="600" cy="400" r="142" fill="none" stroke="#E63946" stroke-width="1.5" opacity="0.4"/>`,
+  );
+})();
+
+// 53. Ember Claw - dark ember slashes (original)
+const emberClaw = doc(
+  "#0A0705",
+  lg("ec", [[0, "#FF8A3D", 0.9], [0.5, "#C0161D", 0.6], [1, "#0A0705", 0]]),
+  `<rect width="${W}" height="${H}" fill="#0A0705"/>
+   <g transform="rotate(-12 600 400)">
+     ${[0, 1, 2, 3]
+       .map(
+         (i) =>
+           `<path d="M${180 + i * 140} 760 C ${260 + i * 140} 480, ${300 + i * 140} 300, ${390 + i * 140} 60" stroke="url(#ec)" stroke-width="${36 - i * 5}" fill="none" stroke-linecap="round"/>`,
+       )
+       .join("")}
+   </g>
+   <circle cx="920" cy="210" r="130" fill="#C0161D" opacity="0.14"/>`,
+);
+
+// 54. Void Bloom - dark organic flower (original)
+const voidBloom = (() => {
+  const petals: string[] = [];
+  const colors = ["#3B1D6E", "#5B2EFF", "#1B1030", "#8A5CFF"];
+  for (let i = 0; i < 16; i++) {
+    const angle = (360 / 16) * i;
+    petals.push(
+      `<ellipse cx="0" cy="-140" rx="46" ry="140" transform="rotate(${angle})" fill="${colors[i % colors.length]}" opacity="0.5" stroke="#0A0612" stroke-width="2"/>`,
+    );
+  }
+  return doc(
+    "#07040C",
+    `${rg("vb", [[0, "#1B1030"], [1, "#07040C"]])}`,
+    `<rect width="${W}" height="${H}" fill="url(#vb)"/>
+     <g transform="translate(600 400)">${petals.join("")}<circle r="70" fill="#050208"/><circle r="26" fill="#C6F135"/></g>
+     <circle cx="600" cy="400" r="320" fill="none" stroke="#5B2EFF" stroke-width="1" opacity="0.3"/>`,
+  );
+})();
+
+// 55. Toxic Surge - gaming bolt (original)
+const toxicSurge = doc(
+  "#050805",
+  `${lg("ts", [[0, "#C6F135", 0.95], [1, "#18E0C0", 0.15]])}
+   ${rg("tsg", [[0, "#C6F135", 0.22], [1, "#C6F135", 0]])}`,
+  `<rect width="${W}" height="${H}" fill="#050805"/>
+   <rect width="${W}" height="${H}" fill="url(#tsg)"/>
+   <g stroke="#0F1A0F" stroke-width="2" opacity="0.8">
+     ${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="${i * 70}" x2="${W}" y2="${i * 70 - 140}"/>`).join("")}
+   </g>
+   <path d="M520 60 L360 380 L500 380 L380 740 L720 300 L560 300 L680 60 Z" fill="url(#ts)" opacity="0.92"/>
+   <path d="M520 60 L360 380 L500 380 L380 740 L720 300 L560 300 L680 60 Z" fill="none" stroke="#C6F135" stroke-width="2" opacity="0.7"/>
+   <text x="70" y="730" font-family="monospace" font-size="24" letter-spacing="12" fill="#C6F135" opacity="0.65">SURGE / OVERCLOCK</text>`,
+);
+
+// 56. Night Raid - gaming HUD (original)
+const nightRaid = (() => {
+  const ridges: string[] = [];
+  const r = rng(404);
+  for (let i = 0; i < 5; i++) {
+    const base = 640 - i * 60;
+    let d = `M0 ${base}`;
+    for (let x = 0; x <= W; x += 60) d += ` L${x} ${base - Math.abs(Math.sin(x / 160 + i)) * 120 - r() * 20}`;
+    d += ` L${W} ${H} L0 ${H} Z`;
+    ridges.push(`<path d="${d}" fill="${i % 2 ? "#0B120E" : "#101B14"}" stroke="#C6F135" stroke-opacity="${0.5 - i * 0.08}" stroke-width="1.2"/>`);
+  }
+  return doc(
+    "#050806",
+    `${rg("nr", [[0, "#12241A"], [1, "#050806"]])}`,
+    `<rect width="${W}" height="${H}" fill="url(#nr)"/>
+     ${ridges.join("")}
+     <g stroke="#C6F135" fill="none" opacity="0.65">
+       <circle cx="860" cy="210" r="80" stroke-width="1.4"/>
+       <circle cx="860" cy="210" r="46" stroke-width="1.4" stroke-dasharray="6 5"/>
+       <path d="M860 100 v40 M860 280 v40 M750 210 h40 M930 210 h40" stroke-width="1.6"/>
+     </g>
+     <g fill="#C6F135" font-family="monospace" font-size="16" opacity="0.7">
+       <text x="70" y="90">RAID / 03</text><text x="70" y="112">SECTOR 7G</text>
+     </g>
+     <g fill="#E63946" opacity="0.8"><circle cx="1100" cy="120" r="6"/><text x="1040" y="126" font-family="monospace" font-size="13">REC</text></g>`,
+  );
+})();
+
 export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "monolith", titleFr: "Monolith", titleAr: "مونوليث", titleEn: "Monolith", category: "minimal", palette: ["#F2EFE6", "#141414", "#C6F135"], tags: ["minimal", "light", "editorial"], svg: monolith, popularity: 82, basePrice: 2400, featured: true },
   { slug: "quiet-desert", titleFr: "Désert Calme", titleAr: "صحراء هادئة", titleEn: "Quiet Desert", category: "minimal", palette: ["#F7F1E5", "#E2703A", "#D9A97C"], tags: ["minimal", "light", "nature"], svg: quietDesert, popularity: 74, basePrice: 2400 },
@@ -991,4 +1097,9 @@ export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "midnight-gt", titleFr: "GT de Minuit", titleAr: "جي تي منتصف الليل", titleEn: "Midnight GT", category: "automotive", palette: ["#0B0C0E", "#C9A227", "#F4F1EA"], tags: ["motorsport", "racing", "dark", "luxury"], svg: motorsportNoir, popularity: 81, basePrice: 2900 },
   { slug: "asphalt-gt", titleFr: "Asphalte GT", titleAr: "أسفلت GT", titleEn: "Asphalt GT", category: "automotive", palette: ["#14161A", "#C6F135", "#F4F1EA"], tags: ["automotive", "dark", "street"], svg: asphaltGT, popularity: 77, basePrice: 2700 },
   { slug: "projector", titleFr: "Projecteur", titleAr: "المصباح الأمامي", titleEn: "Projector", category: "automotive", palette: ["#050607", "#9CC7E8", "#C6F135"], tags: ["automotive", "dark", "headlight"], svg: projector, popularity: 75, basePrice: 2700 },
+  { slug: "crimson-void", titleFr: "Vortex Cramoisi", titleAr: "الدوامة القرمزية", titleEn: "Crimson Void", category: "abstract", palette: ["#120305", "#C0161D", "#E63946"], tags: ["abstract", "dark", "organic", "bold"], svg: crimsonVoid, popularity: 88, basePrice: 3000, featured: true },
+  { slug: "ember-claw", titleFr: "Griffe de Braise", titleAr: "مخلب الجمر", titleEn: "Ember Claw", category: "artistic", palette: ["#0A0705", "#FF8A3D", "#C0161D"], tags: ["artistic", "dark", "ember"], svg: emberClaw, popularity: 80, basePrice: 2900 },
+  { slug: "void-bloom", titleFr: "Fleur du Vide", titleAr: "زهرة العدم", titleEn: "Void Bloom", category: "abstract", palette: ["#07040C", "#5B2EFF", "#C6F135"], tags: ["abstract", "dark", "organic", "glow"], svg: voidBloom, popularity: 79, basePrice: 2900 },
+  { slug: "toxic-surge", titleFr: "Décharge Toxique", titleAr: "التفريغ السام", titleEn: "Toxic Surge", category: "gaming", palette: ["#050805", "#C6F135", "#18E0C0"], tags: ["gaming", "dark", "bolt", "lime"], svg: toxicSurge, popularity: 83, basePrice: 2800 },
+  { slug: "night-raid", titleFr: "Raid Nocturne", titleAr: "الغارة الليلية", titleEn: "Night Raid", category: "gaming", palette: ["#050806", "#C6F135", "#12241A"], tags: ["gaming", "dark", "hud"], svg: nightRaid, popularity: 81, basePrice: 2800 },
 ];

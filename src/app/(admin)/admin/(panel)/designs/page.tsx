@@ -27,9 +27,13 @@ export default async function AdminDesignsPage({ searchParams }: { searchParams:
     is_featured: number;
     is_active: number;
     popularity: number;
+    image_source: string | null;
+    license_note: string | null;
+    artist: string | null;
   }>(
     `SELECT p.id AS product_id, d.id AS design_id, d.slug, d.title_fr, d.title_ar, d.title_en, d.category, d.svg,
-       p.base_price, p.compare_at_price, p.badge, p.is_featured, p.is_active, d.popularity
+       p.base_price, p.compare_at_price, p.badge, p.is_featured, p.is_active, d.popularity,
+       d.image_source, d.license_note, d.artist
      FROM products p JOIN designs d ON d.id = p.design_id ORDER BY p.is_active DESC, d.popularity DESC`,
   );
 
@@ -50,6 +54,13 @@ export default async function AdminDesignsPage({ searchParams }: { searchParams:
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[12px] font-semibold">{r.title_fr} <span className="font-normal text-muted">/ {r.title_ar}</span></p>
                     <p className="text-[10px] text-muted">{r.category} · {r.slug} · pop. {r.popularity}</p>
+                    {r.image_source || r.license_note ? (
+                      <p className="truncate text-[9.5px] text-muted">
+                        Source: {r.image_source ?? "—"}
+                        {r.license_note ? ` · Licence: ${r.license_note}` : ""}
+                        {r.artist ? ` · ${r.artist}` : ""}
+                      </p>
+                    ) : null}
                   </div>
                   <form action={saveProductAction} className="flex flex-wrap items-center gap-1">
                     <input type="hidden" name="productId" value={r.product_id} />

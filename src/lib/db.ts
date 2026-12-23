@@ -19,6 +19,23 @@ function ensureSeedVersion(db: DatabaseSync) {
   if (Number(version?.value ?? 0) < SEED_VERSION) applySeedUpdates(db);
 }
 
+function migrate(db: DatabaseSync) {
+  const columns = new Set(
+    (db.prepare("PRAGMA table_info(designs)").all() as { name: string }[]).map((c) => c.name),
+  );
+  const additions: [string, string][] = [
+    ["description_fr", "TEXT"],
+    ["description_ar", "TEXT"],
+    ["description_en", "TEXT"],
+    ["image_source", "TEXT"],
+    ["license_note", "TEXT"],
+    ["updated_at", "TEXT"],
+  ];
+  for (const [name, type] of additions) {
+    if (!columns.has(name)) db.exec(`ALTER TABLE designs ADD COLUMN ${name} ${type}`);
+  }
+}
+
 function createDb(): DatabaseSync {
   const dataDir = process.env.DATA_DIR || path.join(process.cwd(), "storage");
   fs.mkdirSync(dataDir, { recursive: true });
@@ -27,6 +44,7 @@ function createDb(): DatabaseSync {
   db.exec("PRAGMA journal_mode = WAL;");
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA_SQL);
+  migrate(db);
   const row = db.prepare("SELECT COUNT(*) AS c FROM brands").get() as { c: number };
   if (row.c === 0) seedDatabase(db);
   return db;

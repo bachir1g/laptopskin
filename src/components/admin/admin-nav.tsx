@@ -26,6 +26,7 @@ const items = [
   { href: "/admin/payments", label: "Paiements", icon: Wallet },
   { href: "/admin/catalog", label: "Catalogue", icon: Laptop },
   { href: "/admin/designs", label: "Designs", icon: Layers },
+  { href: "/admin/import", label: "Importer designs", icon: ImageIcon },
   { href: "/admin/materials", label: "Matières", icon: ImageIcon },
   { href: "/admin/shipping", label: "Livraison", icon: Truck },
   { href: "/admin/customers", label: "Clients", icon: User },

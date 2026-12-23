@@ -5,7 +5,7 @@ import { SOUTHERN_WILAYAS, WILAYAS } from "./seed-data/wilayas";
 import { hashPassword } from "./password";
 import { cutPathSvg } from "./print";
 
-export const SEED_VERSION = 7;
+export const SEED_VERSION = 8;
 
 export const COVERAGES: { key: CoverageKey; delta: number }[] = [
   { key: "top_lid", delta: 0 },

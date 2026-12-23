@@ -3,10 +3,12 @@ import { all, getSettings } from "@/lib/db";
 import { AdminHeader, Card, Flash } from "@/components/admin/ui";
 import {
   addAnnouncementAction,
+  addPromoAction,
   changeAdminPasswordAction,
   deleteAnnouncementAction,
   saveSettingsAction,
   toggleAnnouncementAction,
+  togglePromoAction,
 } from "@/app/(admin)/admin/actions";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +19,9 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
   const s = getSettings();
   const announcements = all<{ id: number; message_fr: string; message_ar: string; message_en: string | null; is_active: number }>(
     "SELECT * FROM announcements ORDER BY sort",
+  );
+  const promos = all<{ code: string; percent: number; is_active: number }>(
+    "SELECT code, percent, is_active FROM promo_codes ORDER BY code",
   );
 
   const input = "h-9 w-full rounded-lg border border-ink/15 bg-white px-2.5 text-[12px]";
@@ -117,6 +122,36 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
             <input name="messageAr" required placeholder="الرسالة AR" dir="rtl" className={input} />
             <input name="messageEn" placeholder="Message EN" className={input} />
             <button type="submit" className="h-9 rounded-full bg-lime px-4 text-[11.5px] font-bold text-ink">Ajouter</button>
+          </form>
+        </Card>
+
+        <Card title="Codes promo" className="xl:col-span-2">
+          {promos.length === 0 ? (
+            <p className="text-[11.5px] text-muted">Aucun code promo.</p>
+          ) : (
+            <ul className="space-y-1.5">
+              {promos.map((p) => (
+                <li key={p.code} className="flex items-center justify-between rounded-lg bg-paper-2/60 px-2.5 py-1.5 text-[11px]">
+                  <span className="font-mono font-semibold" dir="ltr">
+                    {p.code} <span className="font-sans font-normal text-muted">-{p.percent}%</span>
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${p.is_active ? "bg-success/10 text-success" : "bg-ink/8 text-muted"}`}>
+                      {p.is_active ? "actif" : "inactif"}
+                    </span>
+                    <form action={togglePromoAction}>
+                      <input type="hidden" name="code" value={p.code} />
+                      <button type="submit" className="rounded-full border border-ink/20 px-2 py-0.5 text-[9.5px] font-medium">Basculer</button>
+                    </form>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <form action={addPromoAction} className="mt-3 flex gap-1.5 border-t border-ink/10 pt-3">
+            <input name="code" required maxLength={30} placeholder="CODE" className={`${input} uppercase`} />
+            <input name="percent" type="number" min={1} max={90} required placeholder="%" className={`${input} w-24`} />
+            <button type="submit" className="h-9 shrink-0 rounded-full bg-ink px-4 text-[11.5px] font-semibold text-white">Ajouter</button>
           </form>
         </Card>
       </div>

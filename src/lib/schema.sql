@@ -96,6 +96,12 @@ CREATE TABLE IF NOT EXISTS designs (
   is_original INTEGER NOT NULL DEFAULT 1,
   popularity INTEGER NOT NULL DEFAULT 0,
   is_active INTEGER NOT NULL DEFAULT 1,
+  description_fr TEXT,
+  description_ar TEXT,
+  description_en TEXT,
+  image_source TEXT,
+  license_note TEXT,
+  updated_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

@@ -3,6 +3,7 @@ import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { Logo } from "./logo";
 import { NewsletterForm } from "./newsletter-form";
+import { INSTALL_GUIDE, SIZING_GUIDE } from "@/lib/guides";
 import { Facebook, Instagram, Mail, MapPin, Phone, Truck } from "@/components/ui/icons";
 
 export type FooterSettings = {
@@ -94,6 +95,8 @@ export function Footer({
             <ul className="space-y-2 text-[13px]">
               <li><Link className="hover:text-lime" href={L("/track")}>{dict.footer.track}</Link></li>
               <li><Link className="hover:text-lime" href={L("/faq")}>{dict.footer.faq}</Link></li>
+              <li><Link className="hover:text-lime" href={L("/sizing")}>{SIZING_GUIDE[locale].title}</Link></li>
+              <li><Link className="hover:text-lime" href={L("/installation")}>{INSTALL_GUIDE[locale].title}</Link></li>
               <li><Link className="hover:text-lime" href={L("/shipping")}>{dict.footer.shipping}</Link></li>
               <li><Link className="hover:text-lime" href={L("/returns")}>{dict.footer.returns}</Link></li>
               <li><Link className="hover:text-lime" href={L("/support")}>{dict.footer.contact}</Link></li>

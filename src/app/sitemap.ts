@@ -7,7 +7,7 @@ const base = () => (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000")
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const locales = ["ar", "fr", "en"];
-  const staticPaths = ["", "/shop", "/finder", "/custom", "/brands", "/track", "/support", "/faq", "/about", "/shipping", "/returns", "/privacy", "/terms"];
+  const staticPaths = ["", "/shop", "/finder", "/custom", "/brands", "/track", "/support", "/faq", "/about", "/shipping", "/returns", "/privacy", "/terms", "/sizing", "/installation"];
   const entries: MetadataRoute.Sitemap = [];
   for (const locale of locales) {
     for (const p of staticPaths) {

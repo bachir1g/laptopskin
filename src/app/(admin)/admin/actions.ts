@@ -8,6 +8,8 @@ import { setAdminSession, clearSession } from "@/lib/auth";
 import { requireAdmin, audit, slugify } from "@/lib/admin";
 import { cutPathSvg } from "@/lib/print";
 import { isSvgSafe } from "@/lib/upload";
+import sharp from "sharp";
+import { fetchImageFromUrl, ImportError } from "@/lib/safe-fetch";
 
 const ORDER_STATUSES = [
   "received",
@@ -502,4 +504,113 @@ export async function addMaterialAction(formData: FormData) {
   );
   audit(user, "material.add", "material", slug);
   redirect("/admin/materials?saved=1");
+}
+
+// ------------------------------------------------------------------ design import
+
+export async function importDesignAction(formData: FormData) {
+  const user = await requireAdmin(["owner", "admin"]);
+  const titleFr = str(formData, "titleFr", 80);
+  const titleAr = str(formData, "titleAr", 80);
+  const titleEn = str(formData, "titleEn", 80);
+  const category = str(formData, "category", 30);
+  const price = Math.max(0, Math.round(num(formData, "basePrice") ?? 2800));
+  const sourceName = str(formData, "sourceName", 200);
+  const sourceUrl = str(formData, "sourceUrl", 500);
+  const licenseNote = str(formData, "licenseNote", 500);
+  const artist = str(formData, "artist", 120);
+  const licenseConfirmed = formData.get("licenseConfirmed") === "on";
+  if (!titleFr || !titleAr || !titleEn || !category) redirect("/admin/import?error=fields");
+
+  const file = formData.get("file");
+  let buffer: Buffer | null = null;
+  let finalUrl = "";
+  let importError = "";
+
+  if (file instanceof File && file.size > 0) {
+    if (file.size > 10 * 1024 * 1024) importError = "file_too_large";
+    else buffer = Buffer.from(await file.arrayBuffer());
+  } else if (sourceUrl) {
+    try {
+      const fetched = await fetchImageFromUrl(sourceUrl);
+      buffer = fetched.buffer;
+      finalUrl = fetched.finalUrl;
+    } catch (err) {
+      importError = err instanceof ImportError ? err.code : "download_failed";
+    }
+  } else {
+    importError = "file";
+  }
+  if (importError) redirect(`/admin/import?error=${importError}`);
+  if (!buffer) redirect("/admin/import?error=file");
+
+  let optimized: Buffer;
+  try {
+    const meta = await sharp(buffer).metadata();
+    if (!meta.format || !["jpeg", "png", "webp"].includes(meta.format) || !meta.width || !meta.height || meta.width < 600 || meta.height < 400) {
+      redirect("/admin/import?error=type");
+    }
+    optimized = await sharp(buffer)
+      .rotate()
+      .resize({ width: 1200, height: 800, fit: "cover", position: "attention" })
+      .webp({ quality: 82 })
+      .toBuffer();
+  } catch {
+    redirect("/admin/import?error=type");
+  }
+
+  const stats = await sharp(optimized).stats();
+  const means = stats.channels.slice(0, 3).map((c) => Math.max(0, Math.min(255, Math.round(c.mean))));
+  const toHex = (n: number) => n.toString(16).padStart(2, "0");
+  const dominant = means.length === 3 ? `#${toHex(means[0])}${toHex(means[1])}${toHex(means[2])}` : "#101418";
+  const palette = [...new Set([dominant, "#101418"])];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><image href="data:image/webp;base64,${optimized.toString("base64")}" width="1200" height="800"/></svg>`;
+
+  const baseSlug = slugify(titleEn || titleFr) || `import-${Date.now()}`;
+  let slug = baseSlug;
+  let n = 1;
+  while (get("SELECT id FROM designs WHERE slug = ?", slug)) slug = `${baseSlug}-${++n}`;
+
+  const active = licenseConfirmed ? 1 : 0;
+  tx(() => {
+    const res = run(
+      `INSERT INTO designs (slug, title_fr, title_ar, title_en, category, palette, tags, svg, artist, license, is_original, popularity, is_active, image_source, license_note, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, 0, 0, ?, ?, ?, datetime('now'))`,
+      slug,
+      titleFr,
+      titleAr,
+      titleEn,
+      category,
+      JSON.stringify(palette),
+      svg,
+      artist || sourceName || null,
+      licenseConfirmed ? "licensed" : "pending-verification",
+      active,
+      finalUrl || sourceUrl || sourceName || "upload",
+      licenseNote || null,
+    );
+    run("INSERT INTO products (design_id, base_price, is_active) VALUES (?, ?, ?)", Number(res.lastInsertRowid), price, active);
+  });
+  audit(user, "design.import", "design", slug, `${finalUrl || sourceName || "upload"} · ${licenseConfirmed ? "published" : "draft (licence à confirmer)"}`);
+  redirect("/admin/import?saved=1");
+}
+
+// ------------------------------------------------------------------ promo codes
+
+export async function addPromoAction(formData: FormData) {
+  const user = await requireAdmin(["owner", "admin"]);
+  const code = str(formData, "code", 30).toUpperCase();
+  const percent = num(formData, "percent");
+  if (!code || percent == null || percent <= 0 || percent > 90) redirect("/admin/settings?error=promo");
+  run("INSERT OR REPLACE INTO promo_codes (code, percent, is_active) VALUES (?, ?, 1)", code, Math.round(percent));
+  audit(user, "promo.add", "promo", code, String(percent));
+  redirect("/admin/settings?saved=1");
+}
+
+export async function togglePromoAction(formData: FormData) {
+  const user = await requireAdmin(["owner", "admin"]);
+  const code = str(formData, "code", 30);
+  run("UPDATE promo_codes SET is_active = CASE is_active WHEN 1 THEN 0 ELSE 1 END WHERE code = ?", code);
+  audit(user, "promo.toggle", "promo", code);
+  redirect("/admin/settings?saved=1");
 }
