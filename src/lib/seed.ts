@@ -5,7 +5,7 @@ import { SOUTHERN_WILAYAS, WILAYAS } from "./seed-data/wilayas";
 import { hashPassword } from "./password";
 import { cutPathSvg } from "./print";
 
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 7;
 
 export const COVERAGES: { key: CoverageKey; delta: number }[] = [
   { key: "top_lid", delta: 0 },
@@ -262,13 +262,14 @@ function insertMaterials(db: DatabaseSync) {
 
 function insertDesigns(db: DatabaseSync) {
   const insDesign = db.prepare(
-    `INSERT INTO designs (slug, title_fr, title_ar, title_en, category, palette, tags, svg, artist, license, is_original, popularity)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Lamsa Studio', 'original', 1, ?)`,
+    `INSERT INTO designs (slug, title_fr, title_ar, title_en, category, palette, tags, svg, artist, license, is_original, popularity, is_active)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Lamsa Studio', 'original', 1, ?, ?)`,
   );
-  const insProduct = db.prepare("INSERT OR IGNORE INTO products (design_id, base_price, is_featured) VALUES (?, ?, ?)");
+  const insProduct = db.prepare("INSERT OR IGNORE INTO products (design_id, base_price, is_featured, is_active) VALUES (?, ?, ?, ?)");
   const exists = db.prepare("SELECT id FROM designs WHERE slug = ?");
   for (const d of DESIGN_SEEDS) {
     if (exists.get(d.slug)) continue;
+    const active = d.active === false ? 0 : 1;
     const r = insDesign.run(
       d.slug,
       d.titleFr,
@@ -279,8 +280,22 @@ function insertDesigns(db: DatabaseSync) {
       JSON.stringify(d.tags),
       d.svg,
       d.popularity,
+      active,
     );
-    insProduct.run(Number(r.lastInsertRowid), d.basePrice, d.featured ? 1 : 0);
+    insProduct.run(Number(r.lastInsertRowid), d.basePrice, d.featured ? 1 : 0, active);
+  }
+}
+
+// Hidden designs (e.g. retired styles) are archived, not deleted: they remain
+// in the database and can be re-activated from the admin panel.
+function archiveHiddenDesigns(db: DatabaseSync) {
+  const hidden = DESIGN_SEEDS.filter((d) => d.active === false);
+  if (hidden.length === 0) return;
+  const updDesign = db.prepare("UPDATE designs SET is_active = 0 WHERE slug = ?");
+  const updProduct = db.prepare("UPDATE products SET is_active = 0 WHERE design_id = (SELECT id FROM designs WHERE slug = ?)");
+  for (const d of hidden) {
+    updDesign.run(d.slug);
+    updProduct.run(d.slug);
   }
 }
 
@@ -305,6 +320,7 @@ export function seedDatabase(db: DatabaseSync) {
     insertPricing(db);
     insertMaterials(db);
     insertDesigns(db);
+    archiveHiddenDesigns(db);
     insertPromo(db);
     stampVersion(db);
     db.exec("COMMIT");
@@ -325,6 +341,7 @@ export function applySeedUpdates(db: DatabaseSync) {
     insertPricing(db);
     insertMaterials(db);
     insertDesigns(db);
+    archiveHiddenDesigns(db);
     insertPromo(db);
     stampVersion(db);
     db.exec("COMMIT");

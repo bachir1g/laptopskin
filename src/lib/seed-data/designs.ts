@@ -14,6 +14,7 @@ export type DesignSeed = {
   popularity: number;
   basePrice: number;
   featured?: boolean;
+  active?: boolean;
 };
 
 const W = 1200;
@@ -870,6 +871,74 @@ const ivory = doc(
    <text x="1130" y="730" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="18" letter-spacing="8" fill="#8A8070">IVOIRE / 01</text>`,
 );
 
+// 47-49. Motorsport liveries - ORIGINAL automotive graphics, no manufacturer logos
+function motorsport(opts: { bg: string; a: string; b: string; c: string; p: string; number: string; label: string }) {
+  return doc(
+    opts.bg,
+    `<pattern id="ms-carbon" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+       <rect width="18" height="18" fill="#14161A"/>
+       <rect width="9" height="9" fill="#1D2126"/>
+       <rect x="9" y="9" width="9" height="9" fill="#1D2126"/>
+     </pattern>
+     ${lg("ms-sheen", [[0, "#ffffff", 0.22], [0.4, "#ffffff", 0.02], [1, "#ffffff", 0]])}`,
+    `<rect width="${W}" height="${H}" fill="${opts.bg}"/>
+     <path d="M0 0 H520 L360 ${H} H0 Z" fill="url(#ms-carbon)"/>
+     <path d="M540 0 H600 L440 ${H} H380 Z" fill="${opts.a}"/>
+     <path d="M615 0 H650 L490 ${H} H455 Z" fill="${opts.b}"/>
+     <path d="M665 0 H685 L525 ${H} H505 Z" fill="${opts.c}"/>
+     <text x="64" y="220" font-family="Helvetica, Arial, sans-serif" font-size="170" font-weight="bold" fill="${opts.p}">${opts.number}</text>
+     <text x="72" y="262" font-family="Helvetica, Arial, sans-serif" font-size="24" letter-spacing="12" fill="${opts.p}">${opts.label}</text>
+     <g stroke="${opts.p}" stroke-width="1.6" opacity="0.35">
+       <path d="M70 330 H330"/><path d="M70 346 H270"/><path d="M70 362 H300"/>
+     </g>
+     <path d="M760 0 L1120 0 L820 ${H} L460 ${H} Z" fill="url(#ms-sheen)"/>`,
+  );
+}
+
+const motorsportLime = motorsport({ bg: "#F2EFE6", a: "#C6F135", b: "#101418", c: "#D98E55", p: "#101418", number: "02", label: "MOTORSPORT" });
+const motorsportIce = motorsport({ bg: "#F4F6F5", a: "#8FB6D9", b: "#101418", c: "#C0392B", p: "#101418", number: "07", label: "SPEED SERIES" });
+const motorsportNoir = motorsport({ bg: "#0B0C0E", a: "#C9A227", b: "#F4F1EA", c: "#5C6B7A", p: "#F4F1EA", number: "27", label: "MIDNIGHT GT" });
+
+// 50. Asphalt GT - automotive / dark
+const asphaltGT = (() => {
+  const r = rng(88);
+  const speckles: string[] = [];
+  for (let i = 0; i < 380; i++) {
+    speckles.push(
+      `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * H).toFixed(0)}" r="${(0.4 + r() * 1.6).toFixed(1)}" fill="${r() > 0.5 ? "#3A3F45" : "#1A1D21"}" opacity="${(0.3 + r() * 0.5).toFixed(2)}"/>`,
+    );
+  }
+  return doc(
+    "#14161A",
+    lg("gtl", [[0, "#FFFFFF", 0.9], [1, "#FFFFFF", 0.15]]),
+    `<rect width="${W}" height="${H}" fill="#14161A"/>
+     ${speckles.join("")}
+     <path d="M420 800 L560 0" stroke="url(#gtl)" stroke-width="10" opacity="0.8"/>
+     <path d="M470 800 L610 0" stroke="#C6F135" stroke-width="3"/>
+     <text x="70" y="720" font-family="Helvetica, Arial, sans-serif" font-size="26" letter-spacing="14" fill="#F4F1EA">ASPHALT / GT</text>
+     <circle cx="900" cy="300" r="110" fill="none" stroke="#C6F135" stroke-width="3" opacity="0.7"/>
+     <circle cx="900" cy="300" r="70" fill="none" stroke="#F4F1EA" stroke-width="1.5" opacity="0.5"/>
+     <circle cx="900" cy="300" r="10" fill="#C6F135"/>`,
+  );
+})();
+
+// 51. Projector - automotive headlight abstraction
+const projector = doc(
+  "#050607",
+  `${rg("hl1", [[0, "#EAF6FF", 0.95], [0.5, "#9CC7E8", 0.4], [1, "#050607", 0]])}
+   ${lg("hl2", [[0, "#C6F135", 0.9], [1, "#C6F135", 0]])}`,
+  `<rect width="${W}" height="${H}" fill="#050607"/>
+   <g transform="translate(430 400)">
+     <ellipse cx="0" cy="0" rx="190" ry="150" fill="#0B0F13" stroke="#1E262E" stroke-width="6"/>
+     <circle cx="0" cy="0" r="120" fill="none" stroke="#2A343E" stroke-width="10"/>
+     <circle cx="0" cy="0" r="86" fill="url(#hl1)"/>
+     <circle cx="0" cy="0" r="40" fill="#F4FBFF"/>
+     <path d="M-160 0 A 160 160 0 0 1 160 0" fill="none" stroke="#C6F135" stroke-width="3" opacity="0.8"/>
+   </g>
+   <path d="M640 330 L1200 200 L1200 600 L640 470 Z" fill="url(#hl2)" opacity="0.18"/>
+   <text x="70" y="730" font-family="Helvetica, Arial, sans-serif" font-size="24" letter-spacing="14" fill="#8A97A5">PROJECTOR / 02</text>`,
+);
+
 export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "monolith", titleFr: "Monolith", titleAr: "مونوليث", titleEn: "Monolith", category: "minimal", palette: ["#F2EFE6", "#141414", "#C6F135"], tags: ["minimal", "light", "editorial"], svg: monolith, popularity: 82, basePrice: 2400, featured: true },
   { slug: "quiet-desert", titleFr: "Désert Calme", titleAr: "صحراء هادئة", titleEn: "Quiet Desert", category: "minimal", palette: ["#F7F1E5", "#E2703A", "#D9A97C"], tags: ["minimal", "light", "nature"], svg: quietDesert, popularity: 74, basePrice: 2400 },
@@ -888,8 +957,8 @@ export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "night-bloom", titleFr: "Floraison Nocturne", titleAr: "زهرة الليل", titleEn: "Night Bloom", category: "nature", palette: ["#0A0F14", "#E8D5B5", "#C6F135"], tags: ["nature", "dark", "floral"], svg: nightBloom, popularity: 66, basePrice: 2800 },
   { slug: "chrome-horizon", titleFr: "Horizon Chrome", titleAr: "أفق الكروم", titleEn: "Chrome Horizon", category: "automotive", palette: ["#0E1013", "#E6EBEF", "#C6F135"], tags: ["automotive", "dark", "metallic"], svg: chromeHorizon, popularity: 71, basePrice: 2800 },
   { slug: "turbo-grip", titleFr: "Turbo Grip", titleAr: "قبضة تيربو", titleEn: "Turbo Grip", category: "automotive", palette: ["#101216", "#C6F135", "#262B33"], tags: ["automotive", "dark", "tread"], svg: turboGrip, popularity: 59, basePrice: 2600 },
-  { slug: "neon-drift", titleFr: "Neon Drift", titleAr: "نيون دريفت", titleEn: "Neon Drift", category: "gaming", palette: ["#0B0616", "#FF2E88", "#18E0C0"], tags: ["gaming", "dark", "neon"], svg: neonDrift, popularity: 90, basePrice: 2800, featured: true },
-  { slug: "pixel-dune", titleFr: "Pixel Dune", titleAr: "بكسل دان", titleEn: "Pixel Dune", category: "gaming", palette: ["#1B1035", "#D9577A", "#F2A65A"], tags: ["gaming", "retro", "pixel"], svg: pixelDune, popularity: 64, basePrice: 2600 },
+  { slug: "neon-drift", titleFr: "Neon Drift", titleAr: "نيون دريفت", titleEn: "Neon Drift", category: "gaming", palette: ["#0B0616", "#FF2E88", "#18E0C0"], tags: ["gaming", "dark", "neon"], svg: neonDrift, popularity: 90, basePrice: 2800, featured: true, active: false },
+  { slug: "pixel-dune", titleFr: "Pixel Dune", titleAr: "بكسل دان", titleEn: "Pixel Dune", category: "gaming", palette: ["#1B1035", "#D9577A", "#F2A65A"], tags: ["gaming", "retro", "pixel"], svg: pixelDune, popularity: 64, basePrice: 2600, active: false },
   { slug: "manga-speed", titleFr: "Vitesse Manga", titleAr: "سرعة المانغا", titleEn: "Manga Speed", category: "anime", palette: ["#F4F1EA", "#1C1C1C", "#E8D5B5"], tags: ["anime-inspired", "original", "light"], svg: mangaSpeed, popularity: 75, basePrice: 2600 },
   { slug: "orbit", titleFr: "Orbite", titleAr: "المدار", titleEn: "Orbit", category: "space", palette: ["#070B18", "#2B4BFF", "#FF8A3D"], tags: ["space", "dark", "planet"], svg: orbit, popularity: 86, basePrice: 2800 },
   { slug: "deep-field", titleFr: "Champ Profond", titleAr: "الحقل العميق", titleEn: "Deep Field", category: "space", palette: ["#05070D", "#5B2EFF", "#18E0C0"], tags: ["space", "dark", "stars"], svg: deepField, popularity: 83, basePrice: 2800 },
@@ -904,7 +973,7 @@ export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "noir-vinyl", titleFr: "Vinyle Noir", titleAr: "أسطوانة سوداء", titleEn: "Noir Vinyl", category: "minimal", palette: ["#0B0B0C", "#D98E55", "#F4F1EA"], tags: ["minimal", "dark", "music"], svg: noirVinyl, popularity: 70, basePrice: 2400 },
   { slug: "solar-grid", titleFr: "Grille Solaire", titleAr: "شبكة الشمس", titleEn: "Solar Grid", category: "geometric", palette: ["#F6EBDD", "#D98E55", "#B9663D"], tags: ["geometric", "warm", "grid"], svg: solarGrid, popularity: 74, basePrice: 2600 },
   { slug: "koi-drift", titleFr: "Dérive Koi", titleAr: "رقصة الكوي", titleEn: "Koi Drift", category: "anime", palette: ["#EAF2F1", "#F2B8C6", "#123A4A"], tags: ["anime-inspired", "original", "light", "japanese-inspired"], svg: koiDrift, popularity: 79, basePrice: 2800 },
-  { slug: "petrol-glitch", titleFr: "Glitch Pétrole", titleAr: "غليتش", titleEn: "Petrol Glitch", category: "gaming", palette: ["#080A12", "#18E0C0", "#FF2E88"], tags: ["gaming", "dark", "glitch"], svg: petrolGlitch, popularity: 84, basePrice: 2800 },
+  { slug: "petrol-glitch", titleFr: "Glitch Pétrole", titleAr: "غليتش", titleEn: "Petrol Glitch", category: "gaming", palette: ["#080A12", "#18E0C0", "#FF2E88"], tags: ["gaming", "dark", "glitch"], svg: petrolGlitch, popularity: 84, basePrice: 2800, active: false },
   { slug: "dune-line", titleFr: "Ligne de Dune", titleAr: "خط الكثبان", titleEn: "Dune Line", category: "artistic", palette: ["#F6F1E7", "#1C1C1C", "#D98E55"], tags: ["artistic", "light", "line"], svg: duneLine, popularity: 62, basePrice: 2400 },
   { slug: "atlas-bloom", titleFr: "Floraison Atlas", titleAr: "زهرة الأطلس", titleEn: "Atlas Bloom", category: "nature", palette: ["#F4EDE0", "#D98E55", "#1E2A22"], tags: ["nature", "warm", "floral"], svg: atlasBloom, popularity: 68, basePrice: 2800 },
   { slug: "hero-mask", titleFr: "Masque Héro", titleAr: "قناع البطل", titleEn: "Hero Mask", category: "artistic", palette: ["#0E0F12", "#C0392B", "#14161A"], tags: ["superhero-inspired", "original", "dark"], svg: heroMask, popularity: 87, basePrice: 2800, featured: true },
@@ -917,4 +986,9 @@ export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "liquid-chrome", titleFr: "Chrome Liquide", titleAr: "كروم سائل", titleEn: "Liquid Chrome", category: "abstract", palette: ["#101114", "#9AA6B2", "#E8EDF2"], tags: ["abstract", "dark", "metallic", "luxury"], svg: liquidChrome, popularity: 85, basePrice: 3000 },
   { slug: "emerald-depth", titleFr: "Profondeur Émeraude", titleAr: "عمق الزمرد", titleEn: "Emerald Depth", category: "abstract", palette: ["#04120D", "#1FA36B", "#C6F135"], tags: ["abstract", "dark", "cinematic", "glow"], svg: emeraldDepth, popularity: 82, basePrice: 3000 },
   { slug: "ivoire", titleFr: "Ivoire", titleAr: "عاج", titleEn: "Ivory", category: "minimal", palette: ["#F5F0E6", "#D8CDBA", "#101418"], tags: ["minimal", "light", "luxury"], svg: ivory, popularity: 71, basePrice: 2600 },
+  { slug: "motorsport-lime", titleFr: "Livrée Motorsport", titleAr: "طلاء موتورسبورت", titleEn: "Motorsport Livery", category: "automotive", palette: ["#F2EFE6", "#C6F135", "#101418"], tags: ["motorsport", "racing", "light", "carbon"], svg: motorsportLime, popularity: 83, basePrice: 2900, featured: true },
+  { slug: "ice-speed", titleFr: "Vitesse Glacée", titleAr: "سرعة باردة", titleEn: "Ice Speed", category: "automotive", palette: ["#F4F6F5", "#8FB6D9", "#C0392B"], tags: ["motorsport", "racing", "light"], svg: motorsportIce, popularity: 79, basePrice: 2800 },
+  { slug: "midnight-gt", titleFr: "GT de Minuit", titleAr: "جي تي منتصف الليل", titleEn: "Midnight GT", category: "automotive", palette: ["#0B0C0E", "#C9A227", "#F4F1EA"], tags: ["motorsport", "racing", "dark", "luxury"], svg: motorsportNoir, popularity: 81, basePrice: 2900 },
+  { slug: "asphalt-gt", titleFr: "Asphalte GT", titleAr: "أسفلت GT", titleEn: "Asphalt GT", category: "automotive", palette: ["#14161A", "#C6F135", "#F4F1EA"], tags: ["automotive", "dark", "street"], svg: asphaltGT, popularity: 77, basePrice: 2700 },
+  { slug: "projector", titleFr: "Projecteur", titleAr: "المصباح الأمامي", titleEn: "Projector", category: "automotive", palette: ["#050607", "#9CC7E8", "#C6F135"], tags: ["automotive", "dark", "headlight"], svg: projector, popularity: 75, basePrice: 2700 },
 ];

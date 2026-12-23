@@ -415,6 +415,11 @@ export async function saveProductAction(formData: FormData) {
     formData.get("active") ? 1 : 0,
     productId,
   );
+  run(
+    "UPDATE designs SET is_active = ? WHERE id = (SELECT design_id FROM products WHERE id = ?)",
+    formData.get("active") ? 1 : 0,
+    productId,
+  );
   audit(user, "product.save", "product", productId, String(basePrice));
   redirect("/admin/designs?saved=1");
 }
@@ -465,6 +470,7 @@ export async function archiveDesignAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const productId = Number(formData.get("productId"));
   run("UPDATE products SET is_active = 0 WHERE id = ?", productId);
+  run("UPDATE designs SET is_active = 0 WHERE id = (SELECT design_id FROM products WHERE id = ?)", productId);
   audit(user, "product.archive", "product", productId);
   redirect("/admin/designs?saved=1");
 }
