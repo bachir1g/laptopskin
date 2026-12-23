@@ -44,6 +44,68 @@
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
 }
+@keyframes floatY {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.06); }
+}
+@keyframes slowPan {
+  0% { transform: translate3d(-2%, 0, 0) scale(1.05); }
+  50% { transform: translate3d(2%, -1%, 0) scale(1.1); }
+  100% { transform: translate3d(-2%, 0, 0) scale(1.05); }
+}
+
+.animate-float {
+  animation: floatY 7s ease-in-out infinite;
+}
+.animate-glow {
+  animation: glowPulse 9s ease-in-out infinite;
+}
+.animate-slow-pan {
+  animation: slowPan 26s ease-in-out infinite;
+}
+
+.parallax-stage {
+  --px: 0;
+  --py: 0;
+}
+.parallax-layer {
+  transform: translate3d(calc(var(--px) * 16px), calc(var(--py) * 12px), 0);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.parallax-layer-slow {
+  transform: translate3d(calc(var(--px) * 7px), calc(var(--py) * 5px), 0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass {
+  background: color-mix(in srgb, white 10%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid color-mix(in srgb, white 16%, transparent);
+  box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.glass-light {
+  background: color-mix(in srgb, white 55%, transparent);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid color-mix(in srgb, #101418 8%, transparent);
+  box-shadow: 0 18px 40px -24px rgba(16, 20, 24, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.stage-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.25'/%3E%3C/svg%3E");
+}
 
 :root {
   color-scheme: light;

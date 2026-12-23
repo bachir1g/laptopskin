@@ -14,6 +14,8 @@ import {
 import { formatDZD } from "@/lib/money";
 import { localTitle, categoryLabel, materialName, materialDescription } from "@/lib/localize";
 import { LaptopMockup, DesignArt } from "@/components/ui/design-visual";
+import { LaptopHero } from "@/components/ui/laptop-hero";
+import { ParallaxStage } from "@/components/ui/parallax-stage";
 import { SectionHead } from "@/components/store/section";
 import { FinderWizard } from "@/components/store/finder-wizard";
 import { ProductCard, type ProductCardData, type QuickModel } from "@/components/store/product-card";
@@ -70,6 +72,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     slug: p.slug,
     title: localTitle({ titleFr: p.titleFr, titleAr: p.titleAr, titleEn: p.titleEn }, locale),
     basePrice: p.basePrice,
+      palette: p.palette ? JSON.parse(p.palette) : [],
     compareAt: p.compareAt,
     category: p.category,
     badge: p.badge,
@@ -82,27 +85,32 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     <>
       {/* HERO */}
       <section className="relative overflow-hidden">
-        <div className="container-page grid items-center gap-10 pb-12 pt-9 md:pb-16 md:pt-14 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          <div className="absolute -top-40 end-[-8%] size-[560px] rounded-full bg-lime/25 blur-[130px]" />
+          <div className="absolute bottom-[-10%] start-[20%] size-[420px] rounded-full bg-clay/10 blur-[120px]" />
+        </div>
+
+        <div className="container-page relative grid items-center gap-10 pb-12 pt-9 md:pb-16 md:pt-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <div className="relative z-10">
-            <span className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/60 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/70">
+            <span className="inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white/60 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/70 backdrop-blur">
               <span className="size-1.5 rounded-full bg-lime-deep" />
               {dict.home.heroEyebrow}
             </span>
-            <h1 className="mt-4 text-balance text-[clamp(2.35rem,5vw,4.3rem)] font-semibold leading-[1.03] tracking-[-0.03em]">
+            <h1 className="mt-4 text-balance text-[clamp(2.3rem,4.8vw,4.15rem)] font-semibold leading-[1.02] tracking-[-0.035em]">
               {dict.home.heroTitle}
             </h1>
             <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-muted">{dict.home.heroSubtitle}</p>
             <div className="mt-7 flex flex-wrap gap-2.5">
               <Link
                 href={L("/shop")}
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-white transition-colors hover:bg-ink-2"
+                className="group inline-flex h-12 items-center gap-2 rounded-full bg-ink px-6 text-sm font-semibold text-white shadow-[0_18px_40px_-18px_rgba(16,20,24,0.8)] transition-all hover:bg-ink-2"
               >
                 {dict.home.heroCta1}
-                <ArrowRight size={16} className="rtl:rotate-180" />
+                <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
               </Link>
               <Link
                 href={L("/finder")}
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-ink/20 px-6 text-sm font-semibold transition-colors hover:border-ink hover:bg-white/60"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-ink/20 bg-white/50 px-6 text-sm font-semibold backdrop-blur transition-colors hover:border-ink hover:bg-white/80"
               >
                 <Laptop size={17} />
                 {dict.home.heroCta2}
@@ -114,35 +122,44 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </p>
           </div>
 
-          <div className="relative">
-            <div className="absolute -end-10 -top-8 size-40 rounded-full bg-lime/50 blur-2xl" aria-hidden="true" />
-            <div className="relative overflow-hidden rounded-[28px] bg-ink p-5 md:p-7">
-              <span aria-hidden="true" className="absolute -end-16 -top-16 size-52 rounded-full border border-lime/20" />
-              <span aria-hidden="true" className="absolute -start-10 bottom-10 size-32 rounded-full bg-lime/10" />
-              <LaptopMockup slug={hero.slug} alt={heroTitle} dark className="relative w-full" />
-              <div className="relative mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-                <div className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">{dict.product.coverage}</p>
-                  <p className="truncate text-sm font-semibold text-white">{heroTitle}</p>
+          <ParallaxStage className="relative">
+            <div className="stage-grain relative overflow-hidden rounded-[32px] border border-white/10 bg-ink shadow-[0_70px_130px_-50px_rgba(16,20,24,0.75)]">
+              <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(130%_100%_at_72%_18%,#26331B_0%,#12171C_52%,#07090B_100%)]" />
+              <div aria-hidden="true" className="animate-glow absolute -end-16 top-6 size-72 rounded-full bg-lime/25 blur-[90px]" />
+              <div aria-hidden="true" className="absolute -start-20 bottom-0 size-64 rounded-full bg-clay/15 blur-[100px]" />
+              <div aria-hidden="true" className="absolute inset-x-10 top-10 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+              <div aria-hidden="true" className="parallax-layer-slow absolute -end-8 top-24 h-64 w-40 rotate-[18deg] rounded-3xl border border-white/10 bg-white/[0.035] backdrop-blur-[2px]" />
+              <div aria-hidden="true" className="parallax-layer-slow absolute -start-10 bottom-24 h-52 w-36 -rotate-[14deg] rounded-3xl border border-white/10 bg-white/[0.03] backdrop-blur-[2px]" />
+
+              <div className="parallax-layer relative z-10">
+                <LaptopHero svg={hero.svg} alt={heroTitle} className="w-full" />
+              </div>
+
+              <div className="absolute end-4 top-4 z-20 flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/80 backdrop-blur-xl">
+                <span className="size-1.5 rounded-full bg-lime" />
+                300 DPI · {dict.product.coverage}
+              </div>
+
+              <div className="relative z-20 mt-2 w-full px-3 pb-3 md:absolute md:bottom-4 md:start-4 md:mt-0 md:w-[min(88%,270px)] md:p-0">
+                <div className="animate-float">
+                  <div className="rounded-2xl border border-white/15 bg-white/10 p-4 text-white shadow-2xl backdrop-blur-xl">
+                    <p className="text-[9.5px] font-semibold uppercase tracking-[0.16em] text-white/50">{dict.product.compatibility}</p>
+                    <p className="mt-1 truncate text-[15px] font-semibold">{heroTitle}</p>
+                    <p className="mt-0.5 flex items-center gap-1 text-[10.5px] text-white/55">
+                      <CircleCheck size={12} className="text-lime" />
+                      {dict.product.provisional} · {dict.finder.templateVersion} v0.1
+                    </p>
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <span className="text-[15px] font-bold text-lime">{formatDZD(hero.basePrice, locale)}</span>
+                      <Link href={L(`/product/${hero.slug}`)} className="rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-ink transition-transform hover:scale-105">
+                        {dict.common.seeMore}
+                      </Link>
+                    </div>
+                  </div>
                 </div>
-                <Link
-                  href={L(`/product/${hero.slug}`)}
-                  className="shrink-0 rounded-full bg-lime px-4 py-2 text-[12px] font-bold text-ink transition-transform hover:scale-105"
-                >
-                  {formatDZD(hero.basePrice, locale)}
-                </Link>
               </div>
             </div>
-            <div className="absolute -top-4 start-5 hidden items-center gap-2 rounded-2xl border border-line bg-white px-3.5 py-2.5 shadow-lg sm:flex md:-start-5">
-              <span className="grid size-8 place-items-center rounded-full bg-lime/30 text-lime-ink">
-                <CircleCheck size={17} />
-              </span>
-              <div>
-                <p className="text-[11.5px] font-bold">{stats.models} {dict.finder.modelsCount}</p>
-                <p className="text-[10px] text-muted">{dict.home.heroNote.split("·")[0]?.trim()}</p>
-              </div>
-            </div>
-          </div>
+          </ParallaxStage>
         </div>
       </section>
 

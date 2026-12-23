@@ -17,6 +17,7 @@ import { categoryLabel, localTitle, materialName } from "@/lib/localize";
 import { formatDZD, formatDate } from "@/lib/money";
 import { COVERAGE_LABELS } from "@/lib/print";
 import { DesignArt, LaptopMockup } from "@/components/ui/design-visual";
+import { LaptopHero } from "@/components/ui/laptop-hero";
 import { PurchasePanel, type PanelModel } from "@/components/store/purchase-panel";
 import { WishlistButton } from "@/components/store/wishlist-button";
 import { ReviewForm } from "@/components/store/review-form";
@@ -125,8 +126,10 @@ export default async function ProductPage({
 
       <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <div className="overflow-hidden rounded-3xl border border-ink/10 bg-paper-2">
-            <LaptopMockup slug={design.slug} alt={title} className="w-full" />
+          <div className="stage-grain relative overflow-hidden rounded-3xl border border-white/10 bg-ink shadow-[0_50px_100px_-45px_rgba(16,20,24,0.7)]">
+            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_90%_at_70%_15%,#26331B_0%,#12171C_55%,#07090B_100%)]" />
+            <div aria-hidden="true" className="animate-glow absolute -end-10 top-4 size-56 rounded-full bg-lime/20 blur-[80px]" />
+            <LaptopHero svg={design.svg} alt={title} className="relative w-full" />
           </div>
           <div className="mt-2.5 grid grid-cols-3 gap-2.5">
             <div className="overflow-hidden rounded-xl border border-ink/10">
@@ -265,6 +268,7 @@ export default async function ProductPage({
                   slug: p.slug,
                   title: localTitle({ titleFr: p.titleFr, titleAr: p.titleAr, titleEn: p.titleEn }, locale),
                   basePrice: p.basePrice,
+      palette: p.palette ? JSON.parse(p.palette) : [],
                   compareAt: p.compareAt,
                   category: p.category,
                   badge: p.badge,

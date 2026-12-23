@@ -18,6 +18,7 @@ export type ProductCardData = {
   compareAt: number | null;
   category: string;
   badge: string | null;
+  palette?: string[];
 };
 
 export type QuickModel = { id: number; name: string; brand: string };
@@ -77,8 +78,16 @@ export function ProductCard({
   return (
     <>
       <article className="group relative flex flex-col">
-        <div className="relative overflow-hidden rounded-2xl border border-ink/10 bg-paper-2">
-          <Link href={href} aria-label={product.title} className="block aspect-[4/3]">
+        <div className="relative overflow-hidden rounded-[22px] border border-ink/10 bg-white/55 shadow-[0_20px_45px_-30px_rgba(16,20,24,0.45)] backdrop-blur-sm transition-shadow duration-300 group-hover:shadow-[0_28px_60px_-30px_rgba(16,20,24,0.5)]">
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background: `radial-gradient(85% 65% at 50% 20%, color-mix(in srgb, ${product.palette?.[1] ?? product.palette?.[0] ?? "#D9D2C3"} 30%, transparent) 0%, transparent 72%)`,
+            }}
+          />
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/[0.06] to-transparent" />
+          <Link href={href} aria-label={product.title} className="relative block aspect-[4/3]">
             <div className="absolute inset-0 transition-opacity duration-500 group-hover:opacity-0">
               <LaptopMockup slug={product.slug} alt={product.title} className="h-full w-full p-3" />
             </div>

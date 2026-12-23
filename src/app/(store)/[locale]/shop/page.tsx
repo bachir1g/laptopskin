@@ -278,6 +278,7 @@ export default async function ShopPage({
                     slug: p.slug,
                     title: localTitle({ titleFr: p.titleFr, titleAr: p.titleAr, titleEn: p.titleEn }, locale),
                     basePrice: p.basePrice,
+      palette: p.palette ? JSON.parse(p.palette) : [],
                     compareAt: p.compareAt,
                     category: p.category,
                     badge: p.badge,

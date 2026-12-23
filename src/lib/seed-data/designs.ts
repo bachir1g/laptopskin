@@ -817,6 +817,59 @@ const animeSky = (() => {
   );
 })();
 
+// 43. Obsidian Silk - abstract luxury dark
+const obsidianSilk = doc(
+  "#0A0A0C",
+  `${lg("os1", [[0, "#3A3A40", 0.9], [1, "#0A0A0C", 0]])}${lg("os2", [[0, "#C6F135", 0.25], [1, "#C6F135", 0]])}`,
+  `<rect width="${W}" height="${H}" fill="#0A0A0C"/>
+   ${[0, 1, 2, 3]
+     .map(
+       (i) =>
+         `<path d="M-100 ${180 + i * 160} C 300 ${60 + i * 160}, 700 ${340 + i * 160}, 1300 ${140 + i * 160}" stroke="url(#os1)" stroke-width="${90 - i * 14}" fill="none" opacity="${0.8 - i * 0.15}"/>`,
+     )
+     .join("")}
+   <path d="M-100 620 C 300 520, 700 720, 1300 540" stroke="url(#os2)" stroke-width="3" fill="none"/>`,
+);
+
+// 44. Liquid Chrome - abstract luxury
+const liquidChrome = doc(
+  "#101114",
+  `${rg("lc1", [[0, "#F2F5F7"], [0.45, "#9AA6B2"], [1, "#1A1F26"]], 0.35, 0.3)}
+   ${rg("lc2", [[0, "#E8EDF2"], [0.5, "#5C6B7A"], [1, "#0E1114"]], 0.7, 0.65)}`,
+  `<rect width="${W}" height="${H}" fill="#101114"/>
+   <path d="M120 520 C 180 260, 420 140, 640 260 C 820 360, 760 600, 540 660 C 340 710, 60 680, 120 520 Z" fill="url(#lc1)"/>
+   <path d="M620 300 C 720 160, 980 160, 1060 320 C 1130 460, 1000 620, 820 600 C 660 580, 540 420, 620 300 Z" fill="url(#lc2)" opacity="0.9"/>
+   <path d="M300 420 C 380 360, 520 380, 540 480" stroke="#ffffff" stroke-width="2" opacity="0.5" fill="none"/>`,
+);
+
+// 45. Emerald Depth - cinematic
+const emeraldDepth = doc(
+  "#04120D",
+  `${rg("ed", [[0, "#1FA36B", 0.85], [0.55, "#0B4A31", 0.5], [1, "#04120D", 0]], 0.5, 0.2)}
+   ${lg("edray", [[0, "#C6F135", 0.28], [1, "#C6F135", 0]])}`,
+  `<rect width="${W}" height="${H}" fill="#04120D"/>
+   <rect width="${W}" height="${H}" fill="url(#ed)"/>
+   ${[0, 1, 2, 3, 4]
+     .map(
+       (i) =>
+         `<path d="M600 0 L${600 + (i - 2) * 420} ${H}" stroke="url(#edray)" stroke-width="${2 + i}" opacity="0.5"/>`,
+     )
+     .join("")}
+   <circle cx="600" cy="220" r="58" fill="#C6F135" opacity="0.9"/>
+   <circle cx="600" cy="220" r="118" fill="none" stroke="#C6F135" opacity="0.25"/>`,
+);
+
+// 46. Ivory - minimal luxury
+const ivory = doc(
+  "#F5F0E6",
+  lg("iv", [[0, "#FFFFFF", 0.9], [1, "#E9E1D2", 0.4]]),
+  `<rect width="${W}" height="${H}" fill="url(#iv)"/>
+   ${Array.from({ length: 16 }, (_, i) => `<circle cx="600" cy="760" r="${120 + i * 46}" fill="none" stroke="#D8CDBA" stroke-width="1.2" opacity="${0.7 - i * 0.035}"/>`).join("")}
+   <rect x="70" y="70" width="120" height="10" fill="#101418"/>
+   <rect x="70" y="92" width="70" height="10" fill="#101418"/>
+   <text x="1130" y="730" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="18" letter-spacing="8" fill="#8A8070">IVOIRE / 01</text>`,
+);
+
 export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "monolith", titleFr: "Monolith", titleAr: "مونوليث", titleEn: "Monolith", category: "minimal", palette: ["#F2EFE6", "#141414", "#C6F135"], tags: ["minimal", "light", "editorial"], svg: monolith, popularity: 82, basePrice: 2400, featured: true },
   { slug: "quiet-desert", titleFr: "Désert Calme", titleAr: "صحراء هادئة", titleEn: "Quiet Desert", category: "minimal", palette: ["#F7F1E5", "#E2703A", "#D9A97C"], tags: ["minimal", "light", "nature"], svg: quietDesert, popularity: 74, basePrice: 2400 },
@@ -860,4 +913,8 @@ export const DESIGN_SEEDS: DesignSeed[] = [
   { slug: "galaxy-tiger", titleFr: "Tigre Galaxie", titleAr: "نمر المجرة", titleEn: "Galaxy Tiger", category: "anime", palette: ["#070B18", "#18E0C0", "#2B1B4D"], tags: ["anime-inspired", "original", "dark", "animal"], svg: galaxyTiger, popularity: 86, basePrice: 2800 },
   { slug: "dragon-line", titleFr: "Ligne de Dragon", titleAr: "خط التنين", titleEn: "Dragon Line", category: "artistic", palette: ["#F4EFE4", "#1C1C1C", "#C0392B"], tags: ["japanese-inspired", "original", "light", "line"], svg: dragonLine, popularity: 76, basePrice: 2800 },
   { slug: "anime-sky", titleFr: "Ciel Manga", titleAr: "سماء المانغا", titleEn: "Anime Sky", category: "anime", palette: ["#BFD8EA", "#FFF6EC", "#1C2A44"], tags: ["anime-inspired", "original", "light", "sky"], svg: animeSky, popularity: 74, basePrice: 2600 },
+  { slug: "obsidian-silk", titleFr: "Soie Obsidienne", titleAr: "حرير أوبسيديان", titleEn: "Obsidian Silk", category: "abstract", palette: ["#0A0A0C", "#3A3A40", "#C6F135"], tags: ["abstract", "dark", "luxury", "silk"], svg: obsidianSilk, popularity: 84, basePrice: 3000, featured: true },
+  { slug: "liquid-chrome", titleFr: "Chrome Liquide", titleAr: "كروم سائل", titleEn: "Liquid Chrome", category: "abstract", palette: ["#101114", "#9AA6B2", "#E8EDF2"], tags: ["abstract", "dark", "metallic", "luxury"], svg: liquidChrome, popularity: 85, basePrice: 3000 },
+  { slug: "emerald-depth", titleFr: "Profondeur Émeraude", titleAr: "عمق الزمرد", titleEn: "Emerald Depth", category: "abstract", palette: ["#04120D", "#1FA36B", "#C6F135"], tags: ["abstract", "dark", "cinematic", "glow"], svg: emeraldDepth, popularity: 82, basePrice: 3000 },
+  { slug: "ivoire", titleFr: "Ivoire", titleAr: "عاج", titleEn: "Ivory", category: "minimal", palette: ["#F5F0E6", "#D8CDBA", "#101418"], tags: ["minimal", "light", "luxury"], svg: ivory, popularity: 71, basePrice: 2600 },
 ];
