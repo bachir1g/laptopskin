@@ -122,19 +122,32 @@ export function FinderWizard({
       {model && brand ? (
         <div className="mt-5 rounded-2xl border border-ink/10 bg-paper p-4 md:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{dict.finder.selectedModel}</p>
-              <p className="mt-1 flex flex-wrap items-center gap-2 text-lg font-semibold">
-                <span className="size-2.5 rounded-full" style={{ backgroundColor: brand.accent }} />
-                {brand.name} · {model.name}
-              </p>
-              <div className="mt-2 flex flex-wrap items-center gap-2">
-                {statusBadge(model)}
-                {model.templateId ? (
-                  <span className="rounded-full border border-ink/15 px-2.5 py-1 text-[11px] font-medium text-muted">
-                    {dict.product.coverage}: {model.coverages}
-                  </span>
-                ) : null}
+            <div className="flex min-w-0 items-start gap-3">
+              {model.image ? (
+                <span className="block size-20 shrink-0 overflow-hidden rounded-xl border border-ink/10 bg-white sm:size-24">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={model.image.thumb}
+                    alt={model.image.alt || `${brand.name} ${model.name}`}
+                    className="h-full w-full object-cover"
+                    loading="lazy"
+                  />
+                </span>
+              ) : null}
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">{dict.finder.selectedModel}</p>
+                <p className="mt-1 flex flex-wrap items-center gap-2 text-lg font-semibold">
+                  <span className="size-2.5 rounded-full" style={{ backgroundColor: brand.accent }} />
+                  {brand.name} · {model.name}
+                </p>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  {statusBadge(model)}
+                  {model.templateId ? (
+                    <span className="rounded-full border border-ink/15 px-2.5 py-1 text-[11px] font-medium text-muted">
+                      {dict.product.coverage}: {model.coverages}
+                    </span>
+                  ) : null}
+                </div>
               </div>
             </div>
             <div className="text-end">

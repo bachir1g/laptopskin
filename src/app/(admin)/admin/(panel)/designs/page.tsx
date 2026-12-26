@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { all } from "@/lib/db";
 import { formatDZD } from "@/lib/money";
 import { fr } from "@/lib/i18n/fr";
 import { DesignArt } from "@/components/ui/design-visual";
 import { AdminHeader, Card, Flash } from "@/components/admin/ui";
+import { Pencil } from "@/components/ui/icons";
 import { addDesignAction, archiveDesignAction, saveProductAction } from "@/app/(admin)/admin/actions";
 
 export const dynamic = "force-dynamic";
@@ -30,10 +32,12 @@ export default async function AdminDesignsPage({ searchParams }: { searchParams:
     image_source: string | null;
     license_note: string | null;
     artist: string | null;
+    image_count: number;
   }>(
     `SELECT p.id AS product_id, d.id AS design_id, d.slug, d.title_fr, d.title_ar, d.title_en, d.category, d.svg,
        p.base_price, p.compare_at_price, p.badge, p.is_featured, p.is_active, d.popularity,
-       d.image_source, d.license_note, d.artist
+       d.image_source, d.license_note, d.artist,
+       (SELECT COUNT(*) FROM design_images di WHERE di.design_id = d.id AND di.is_active = 1) AS image_count
      FROM products p JOIN designs d ON d.id = p.design_id ORDER BY p.is_active DESC, d.popularity DESC`,
   );
 
@@ -50,10 +54,19 @@ export default async function AdminDesignsPage({ searchParams }: { searchParams:
             {rows.map((r) => (
               <li key={r.product_id} className={`rounded-xl border p-2.5 ${r.is_active ? "border-ink/10" : "border-ink/10 opacity-55"}`}>
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <DesignArt svg={r.svg} alt={r.title_fr} className="w-14 shrink-0 overflow-hidden rounded-lg border border-ink/10" />
+                  <Link href={`/admin/designs/${r.design_id}`} className="shrink-0 overflow-hidden rounded-lg border border-ink/10" aria-label={`Modifier ${r.title_fr}`}>
+                    <DesignArt svg={r.svg} alt={r.title_fr} className="w-14" />
+                  </Link>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12px] font-semibold">{r.title_fr} <span className="font-normal text-muted">/ {r.title_ar}</span></p>
-                    <p className="text-[10px] text-muted">{r.category} · {r.slug} · pop. {r.popularity}</p>
+                    <Link href={`/admin/designs/${r.design_id}`} className="block truncate text-[12px] font-semibold hover:underline">
+                      {r.title_fr} <span className="font-normal text-muted">/ {r.title_ar}</span>
+                    </Link>
+                    <p className="text-[10px] text-muted">
+                      {r.category} · {r.slug} · pop. {r.popularity} ·{" "}
+                      <span className={r.image_count === 0 ? "font-semibold text-[#8A6D12]" : ""}>
+                        {r.image_count} image{r.image_count > 1 ? "s" : ""}
+                      </span>
+                    </p>
                     {r.image_source || r.license_note ? (
                       <p className="truncate text-[9.5px] text-muted">
                         Source: {r.image_source ?? "—"}
@@ -62,6 +75,13 @@ export default async function AdminDesignsPage({ searchParams }: { searchParams:
                       </p>
                     ) : null}
                   </div>
+                  <Link
+                    href={`/admin/designs/${r.design_id}`}
+                    className="flex h-8 items-center gap-1 rounded-full border border-ink/15 px-3 text-[11px] font-semibold hover:bg-ink/5"
+                  >
+                    <Pencil className="h-3 w-3" />
+                    Gérer
+                  </Link>
                   <form action={saveProductAction} className="flex flex-wrap items-center gap-1">
                     <input type="hidden" name="productId" value={r.product_id} />
                     <input name="basePrice" type="number" min={0} step={50} defaultValue={r.base_price} aria-label="Prix" className={`${input} w-20`} />

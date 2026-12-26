@@ -19,6 +19,8 @@ export type ProductCardData = {
   category: string;
   badge: string | null;
   palette?: string[];
+  /** Primary gallery photo, when the design has real product shots. */
+  image?: { src: string; alt: string } | null;
 };
 
 export type QuickModel = { id: number; name: string; brand: string };
@@ -75,37 +77,52 @@ export function ProductCard({
     setModelId("");
   };
 
+  const palette = product.palette ?? [];
+  const accent = palette[1] ?? "#D9F24A";
+  const deep = palette[0] ?? "#101418";
+  const index = String(product.designId).padStart(2, "0");
+
   return (
     <>
       <article className="group relative flex flex-col">
-        <div className="relative overflow-hidden rounded-[22px] border border-ink/10 bg-white/55 shadow-[0_20px_45px_-30px_rgba(16,20,24,0.45)] backdrop-blur-sm transition-shadow duration-300 group-hover:shadow-[0_28px_60px_-30px_rgba(16,20,24,0.5)]">
+        <div className="ink-card ink-card-hover relative overflow-hidden rounded-[24px]">
           <div
             aria-hidden="true"
             className="absolute inset-0"
             style={{
-              background: `radial-gradient(85% 65% at 50% 20%, color-mix(in srgb, ${product.palette?.[1] ?? product.palette?.[0] ?? "#D9D2C3"} 30%, transparent) 0%, transparent 72%)`,
+              background: `radial-gradient(90% 75% at 50% 18%, color-mix(in srgb, ${accent} 38%, transparent) 0%, transparent 70%), linear-gradient(160deg, #FBF8F1 0%, ${palette[0] ? `color-mix(in srgb, ${deep} 8%, #FBF8F1)` : "#F1EBDD"} 100%)`,
             }}
           />
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink/[0.06] to-transparent" />
+          <div aria-hidden="true" className="bg-dots-ink absolute inset-0 opacity-60" />
+          <span
+            aria-hidden="true"
+            className="display-title pointer-events-none absolute -bottom-5 end-2 select-none text-[92px] leading-none text-ink/[0.07]"
+          >
+            {index}
+          </span>
+
           <Link href={href} aria-label={product.title} className="relative block aspect-[4/3]">
-            <div className="absolute inset-0 transition-opacity duration-500 group-hover:opacity-0">
-              <LaptopMockup slug={product.slug} alt={product.title} className="h-full w-full p-3" />
-            </div>
-            <div className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100">
-              <DesignArt slug={product.slug} alt="" className="h-full w-full" />
+            <div className="absolute inset-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:scale-[1.03]">
+              {product.image?.src ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={product.image.src}
+                  alt={product.image.alt || product.title}
+                  className="h-full w-full object-cover"
+                  loading="lazy"
+                />
+              ) : (
+                <LaptopMockup slug={product.slug} alt={product.title} className="h-full w-full p-2.5" />
+              )}
             </div>
           </Link>
 
-          <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-1">
-            <div className="flex flex-col items-start gap-1">
+          <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-1">
+            <div className="flex flex-col items-start gap-1.5">
               {discount ? (
-                <span className="rounded-full bg-clay-deep px-2 py-0.5 text-[10px] font-bold text-white">-{discount}%</span>
+                <span className="sticker !bg-vermilion !text-white">-{discount}%</span>
               ) : null}
-              {product.badge ? (
-                <span className="rounded-full bg-ink px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-lime">
-                  {product.badge}
-                </span>
-              ) : null}
+              {product.badge ? <span className="sticker">{product.badge}</span> : null}
             </div>
             <button
               type="button"
@@ -120,37 +137,42 @@ export function ProductCard({
                   "success",
                 );
               }}
-              className={`grid size-8 place-items-center rounded-full border backdrop-blur transition-colors ${
-                wished ? "border-ink bg-ink text-lime" : "border-white/60 bg-white/80 text-ink hover:bg-white"
+              className={`pointer-events-auto grid size-9 place-items-center rounded-full border-[1.5px] border-ink transition-all hover:-translate-y-0.5 ${
+                wished ? "bg-ink text-lime" : "bg-cream text-ink hover:bg-lime"
               }`}
             >
               <Heart size={15} fill={wished ? "currentColor" : "none"} />
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setQuickOpen(true)}
-            aria-label={`${dict.common.addToCart} - ${product.title}`}
-            className="absolute bottom-2.5 end-2.5 grid size-9 place-items-center rounded-full bg-ink text-white shadow-md transition-all hover:scale-105 hover:bg-lime hover:text-ink"
-          >
-            <Plus size={17} />
-          </button>
+          <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+            <span className="eyebrow rounded-full border border-ink/20 bg-cream/85 px-2.5 py-1 text-[9px] text-ink/70 backdrop-blur-sm">
+              {categoryLabel}
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuickOpen(true)}
+              aria-label={`${dict.common.addToCart} - ${product.title}`}
+              className="pointer-events-auto grid size-10 place-items-center rounded-full border-[1.5px] border-ink bg-vermilion text-white transition-all hover:scale-105 hover:bg-lime hover:text-ink"
+            >
+              <Plus size={18} />
+            </button>
+          </div>
         </div>
 
-        <div className="mt-3 flex items-start justify-between gap-3">
+        <div className="mt-3.5 flex items-start justify-between gap-3 px-0.5">
           <div className="min-w-0">
-            <h3 className="truncate text-[14px] font-semibold">
-              <Link href={href} className="hover:underline underline-offset-4">
+            <h3 className="display-title truncate text-[19px] leading-tight">
+              <Link href={href} className="transition-colors hover:text-vermilion">
                 {product.title}
               </Link>
             </h3>
-            <p className="mt-0.5 text-[11.5px] text-muted">
-              {categoryLabel} · {models.length} {dict.finder.modelsCount}
+            <p className="mt-1 text-[11.5px] text-muted">
+              {models.length} {dict.finder.modelsCount} · {dict.product.compatibility}
             </p>
           </div>
           <div className="shrink-0 text-end">
-            <p className="text-[13.5px] font-bold">{formatDZD(product.basePrice, locale)}</p>
+            <p className="text-[14px] font-bold tabular-nums">{formatDZD(product.basePrice, locale)}</p>
             {product.compareAt && product.compareAt > product.basePrice ? (
               <p className="text-[11px] text-muted line-through">{formatDZD(product.compareAt, locale)}</p>
             ) : null}

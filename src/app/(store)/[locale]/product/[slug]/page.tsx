@@ -16,8 +16,10 @@ import {
 import { categoryLabel, localTitle, materialName } from "@/lib/localize";
 import { formatDZD, formatDate } from "@/lib/money";
 import { COVERAGE_LABELS } from "@/lib/print";
-import { DesignArt, LaptopMockup } from "@/components/ui/design-visual";
-import { LaptopHero } from "@/components/ui/laptop-hero";
+import { getDesignImages, getPrimaryImageMap } from "@/lib/design-images";
+import { getModelGalleryMap } from "@/lib/model-images";
+import { buildGalleryImages } from "@/lib/gallery";
+import { ProductGallery } from "@/components/store/product-gallery";
 import { PurchasePanel, type PanelModel } from "@/components/store/purchase-panel";
 import { WishlistButton } from "@/components/store/wishlist-button";
 import { ReviewForm } from "@/components/store/review-form";
@@ -60,7 +62,9 @@ export default async function ProductPage({
   const finder = getFinderData();
   const quickModels = getQuickModels();
   const related = getProducts({ category: design.category, limit: 5 }).filter((p) => p.slug !== design.slug).slice(0, 4);
+  const relatedImages = getPrimaryImageMap(related.map((p) => p.slug));
   const reviews = getApprovedReviewsForProduct(design.productId);
+  const galleryImages = buildGalleryImages(getDesignImages(design.designId), dict, locale);
 
   const panelModels: PanelModel[] = finder.flatMap((b) =>
     b.models
@@ -97,6 +101,11 @@ export default async function ProductPage({
   const availableCoverages = [...new Set(panelModels.flatMap((m) => m.template?.coverages.filter((c) => c.is_available && c.artwork_width_mm).map((c) => c.coverage) ?? []))];
   const anyProvisional = panelModels.some((m) => m.template?.status === "provisional");
 
+  const modelGalleries = getModelGalleryMap(panelModels.map((m) => m.id));
+  for (const m of panelModels) {
+    m.images = modelGalleries.get(m.id) ?? [];
+  }
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -125,46 +134,40 @@ export default async function ProductPage({
       </nav>
 
       <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:gap-12">
-        <div className="lg:sticky lg:top-32 lg:self-start">
-          <div className="stage-grain relative overflow-hidden rounded-3xl border border-white/10 bg-ink shadow-[0_50px_100px_-45px_rgba(16,20,24,0.7)]">
-            <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_90%_at_70%_15%,#26331B_0%,#12171C_55%,#07090B_100%)]" />
-            <div aria-hidden="true" className="animate-glow absolute -end-10 top-4 size-56 rounded-full bg-lime/20 blur-[80px]" />
-            <LaptopHero svg={design.svg} alt={title} className="relative w-full" />
-          </div>
-          <div className="mt-2.5 grid grid-cols-3 gap-2.5">
-            <div className="overflow-hidden rounded-xl border border-ink/10">
-              <DesignArt slug={design.slug} alt="" className="aspect-[4/3]" />
-            </div>
-            <div className="overflow-hidden rounded-xl border border-ink/10 bg-white">
-              <LaptopMockup slug={design.slug} alt="" className="aspect-[4/3] w-full p-1" />
-            </div>
-            <div className="flex aspect-[4/3] flex-col justify-between rounded-xl border border-ink/10 bg-white p-2.5">
-              <p className="text-[9.5px] font-semibold uppercase tracking-wide text-muted">{dict.product.license}</p>
-              <div className="flex gap-1">
-                {design.palette.map((c) => (
-                  <span key={c} className="size-4 rounded-full border border-ink/10" style={{ backgroundColor: c }} />
-                ))}
-              </div>
-            </div>
-          </div>
+        <div className="min-w-0 lg:sticky lg:top-32 lg:self-start">
+          <ProductGallery
+            slug={design.slug}
+            svg={design.svg}
+            alt={title}
+            palette={design.palette}
+            license={`${dict.product.license} · Lamsa Studio`}
+            note={galleryImages.length > 0 ? dict.product.photoNote : dict.product.interiorMockupNote}
+            labels={{ back: dict.product.viewBack, inner: dict.product.viewInner, art: dict.product.viewArtwork }}
+            images={galleryImages}
+          />
           {anyProvisional ? (
-            <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-warning/8 px-3 py-2 text-[11px] leading-relaxed text-warning">
+            <p className="mt-3 flex items-start gap-1.5 rounded-xl border border-warning/30 bg-warning/8 px-3 py-2 text-[11px] leading-relaxed text-warning">
               <Info size={13} className="mt-0.5 shrink-0" />
               {dict.finder.provisionalHint}
             </p>
           ) : null}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <Link href={L(`/shop?category=${design.category}`)} className="rounded-full bg-ink px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-lime">
               {categoryLabel(dict, design.category)}
             </Link>
             <span className="text-[11px] text-muted">{dict.product.designBy}</span>
           </div>
-          <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-[38px]">{title}</h1>
+          <h1 className="display-title mt-3 text-[clamp(2rem,3.6vw,3rem)] leading-[1.05]">{title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
-            <span className="flex items-center gap-1"><Star size={13} className="text-clay" fill="currentColor" /> {reviews.length > 0 ? `${(reviews.reduce((n, r) => n + r.rating, 0) / reviews.length).toFixed(1)} (${reviews.length})` : dict.product.reviewsEmpty}</span>
+            <span className="flex items-center gap-1">
+              <Star size={13} className="text-clay" fill="currentColor" />
+              {reviews.length > 0
+                ? `${(reviews.reduce((n, r) => n + r.rating, 0) / reviews.length).toFixed(1)} (${reviews.length})`
+                : dict.product.reviewsEmpty}
+            </span>
             <span>·</span>
             <span className="flex items-center gap-1"><Clock size={13} /> {dict.product.madeToOrder}</span>
           </p>
@@ -194,20 +197,20 @@ export default async function ProductPage({
         </div>
       </div>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-2 md:gap-10">
+      <div className="mt-12 grid gap-6 border-t border-ink/10 pt-8 md:grid-cols-2 md:gap-10">
         <section>
-          <h2 className="text-lg font-semibold">{dict.product.description}</h2>
+          <h2 className="display-title text-[26px]">{dict.product.description}</h2>
           <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{dict.product.descriptionText}</p>
           <ul className="mt-4 space-y-2 text-[12.5px] text-ink-3">
-            <li className="flex items-center gap-2"><Scissors size={15} className="text-clay-deep" /> {dict.home.whyItems[1].text}</li>
-            <li className="flex items-center gap-2"><Shield size={15} className="text-clay-deep" /> {dict.home.whyItems[2].text}</li>
-            <li className="flex items-center gap-2"><Truck size={15} className="text-clay-deep" /> {dict.product.deliveryInfo}</li>
-            <li className="flex items-center gap-2"><Clock size={15} className="text-clay-deep" /> {dict.product.productionTime}</li>
+            <li className="flex items-center gap-2"><Scissors size={15} className="text-vermilion" /> {dict.home.whyItems[1].text}</li>
+            <li className="flex items-center gap-2"><Shield size={15} className="text-vermilion" /> {dict.home.whyItems[2].text}</li>
+            <li className="flex items-center gap-2"><Truck size={15} className="text-vermilion" /> {dict.product.deliveryInfo}</li>
+            <li className="flex items-center gap-2"><Clock size={15} className="text-vermilion" /> {dict.product.productionTime}</li>
           </ul>
         </section>
         <section>
-          <h2 className="text-lg font-semibold">{dict.product.specs}</h2>
-          <dl className="mt-2 divide-y divide-ink/8 overflow-hidden rounded-2xl border border-ink/10 bg-white/60 text-[12.5px]">
+          <h2 className="display-title text-[26px]">{dict.product.specs}</h2>
+          <dl className="mt-2 divide-y divide-ink/10 overflow-hidden rounded-2xl border-[1.5px] border-ink bg-cream text-[12.5px]">
             {[
               [dict.common.model, `${panelModels.length} ${dict.finder.modelsCount}`],
               [dict.product.coverage, availableCoverages.map((c) => (COVERAGE_LABELS[c] ? COVERAGE_LABELS[c][locale] : c)).join(" · ") || "—"],
@@ -268,10 +271,11 @@ export default async function ProductPage({
                   slug: p.slug,
                   title: localTitle({ titleFr: p.titleFr, titleAr: p.titleAr, titleEn: p.titleEn }, locale),
                   basePrice: p.basePrice,
-      palette: p.palette ? JSON.parse(p.palette) : [],
+                  palette: p.palette ? JSON.parse(p.palette) : [],
                   compareAt: p.compareAt,
                   category: p.category,
                   badge: p.badge,
+                  image: relatedImages.get(p.slug) ?? null,
                 }}
                 locale={locale}
                 dict={dict}

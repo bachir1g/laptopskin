@@ -1,6 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ensureFixtureDesign } from "./fixtures/catalogue";
 
 const LOCALES = ["ar", "fr", "en"] as const;
+
+test.beforeAll(() => {
+  ensureFixtureDesign();
+});
 
 function watchConsole(page: Page): string[] {
   const errors: string[] = [];
@@ -60,6 +65,28 @@ test.describe("storefront", () => {
     await expect(page.locator("#finder-model option:checked")).toHaveText("Pavilion 15 (15-eg)");
     await expect(page.getByText("Modèle sélectionné")).toBeVisible();
     await expect(page.getByText("Provisoire").first()).toBeVisible();
+  });
+
+  test("product gallery switches between lid back, inner side and artwork", async ({ page }) => {
+    const errors = watchConsole(page);
+    await page.goto("/fr/product/monolith");
+    const backBtn = page.getByRole("button", { name: "Dos du capot" });
+    const innerBtn = page.getByRole("button", { name: "Côté intérieur" });
+    const artBtn = page.getByRole("button", { name: "Visuel" });
+
+    await expect(backBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('svg[aria-label="Monolith"]').first()).toBeVisible();
+    await expect(page.getByText(/La couverture intérieure dépend/)).toBeVisible();
+
+    await innerBtn.click();
+    await expect(innerBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(backBtn).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator('svg[aria-label="Monolith"]').first()).toBeVisible();
+
+    await artBtn.click();
+    await expect(artBtn).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator('img[alt="Monolith"]').first()).toBeVisible();
+    expect(errors).toEqual([]);
   });
 
   test("cart to checkout creates a trackable order", async ({ page }) => {

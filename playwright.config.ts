@@ -18,6 +18,13 @@ export default defineConfig({
     url: "http://localhost:3000",
     reuseExistingServer: true,
     timeout: 120_000,
+    // Keep e2e hermetic: fall back to the local file gateway instead of the
+    // real Supabase bucket from .env.local.
+    env: {
+      SUPABASE_URL: "",
+      SUPABASE_SERVICE_KEY: "",
+      SUPABASE_BUCKET: "",
+    },
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

@@ -18,6 +18,7 @@ test.describe("admin", () => {
     await expect(page.getByRole("heading", { name: "Tableau de bord" })).toBeVisible();
 
     const paths = [
+      "/admin/processing",
       "/admin/orders",
       "/admin/production",
       "/admin/payments",

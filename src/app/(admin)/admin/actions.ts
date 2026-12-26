@@ -8,6 +8,7 @@ import { setAdminSession, clearSession } from "@/lib/auth";
 import { requireAdmin, audit, slugify } from "@/lib/admin";
 import { cutPathSvg } from "@/lib/print";
 import { isSvgSafe } from "@/lib/upload";
+import { addDesignImage } from "@/lib/design-images";
 import sharp from "sharp";
 import { fetchImageFromUrl, ImportError } from "@/lib/safe-fetch";
 
@@ -79,13 +80,14 @@ export async function updateOrderStatusAction(formData: FormData) {
   const orderId = Number(formData.get("orderId"));
   const status = str(formData, "status", 40);
   const note = str(formData, "note", 300);
+  const back = str(formData, "back", 20);
   const order = get<{ id: number }>("SELECT id FROM orders WHERE id = ?", orderId);
   if (!order || !ORDER_STATUSES.includes(status)) redirect("/admin/orders?error=1");
   run("UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ?", status, orderId);
   run("INSERT INTO order_events (order_id, status, note, actor) VALUES (?, ?, ?, 'admin')", orderId, status, note || null);
   audit(user, "order.status", "order", orderId, status);
   revalidatePath(`/admin/orders/${orderId}`);
-  redirect(`/admin/orders/${orderId}?saved=1`);
+  redirect(back === "processing" ? "/admin/processing?saved=1" : `/admin/orders/${orderId}?saved=1`);
 }
 
 export async function saveOrderNoteAction(formData: FormData) {
@@ -127,7 +129,7 @@ export async function verifyPaymentAction(formData: FormData) {
     );
   });
   audit(user, "payment.verify", "payment", paymentId, decision);
-  redirect("/admin/payments?saved=1");
+  redirect(str(formData, "back", 20) === "processing" ? "/admin/processing?saved=1" : "/admin/payments?saved=1");
 }
 
 export async function setOrderPaymentStatusAction(formData: FormData) {
@@ -150,7 +152,7 @@ export async function updatePrintJobAction(formData: FormData) {
   if (!["queued", "preflight", "printing", "cutting", "qc", "done", "failed"].includes(status)) redirect("/admin/production?error=1");
   run("UPDATE print_jobs SET status = ?, qc_status = ?, qc_note = ?, updated_at = datetime('now') WHERE id = ?", status, qcStatus || null, qcNote || null, jobId);
   audit(user, "printjob.status", "print_job", jobId, status);
-  redirect("/admin/production?saved=1");
+  redirect(str(formData, "back", 20) === "processing" ? "/admin/processing?saved=1" : "/admin/production?saved=1");
 }
 
 // ------------------------------------------------------------------ moderation
@@ -593,6 +595,242 @@ export async function importDesignAction(formData: FormData) {
   });
   audit(user, "design.import", "design", slug, `${finalUrl || sourceName || "upload"} · ${licenseConfirmed ? "published" : "draft (licence à confirmer)"}`);
   redirect("/admin/import?saved=1");
+}
+
+// ------------------------------------------------------------------ bulk import
+
+const BULK_MAX_FILES = 20;
+const BULK_KINDS = ["artwork", "mockup", "detail", "lifestyle"] as const;
+const BULK_ANGLES = ["flat", "lid_back", "three_quarter", "front", "top", "inner_deck", "side", "closeup"] as const;
+
+function titleFromFilename(name: string): string {
+  const base = name.replace(/\.[A-Za-z0-9]+$/, "");
+  let decoded = base;
+  try {
+    decoded = decodeURIComponent(base);
+  } catch {
+    /* keep raw */
+  }
+  return (decoded.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim() || "Design").slice(0, 80);
+}
+
+/** Resize one source to the 1200×800 card preview and pull a 2-colour palette from it. */
+async function designPreview(source: Buffer): Promise<{ webp: Buffer; palette: string[] } | null> {
+  try {
+    const meta = await sharp(source).metadata();
+    if (!meta.format || !["jpeg", "png", "webp"].includes(meta.format) || !meta.width || !meta.height || meta.width < 600 || meta.height < 400) {
+      return null;
+    }
+    const optimized = await sharp(source)
+      .rotate()
+      .resize({ width: 1200, height: 800, fit: "cover", position: "attention" })
+      .webp({ quality: 82 })
+      .toBuffer();
+    const stats = await sharp(optimized).stats();
+    const means = stats.channels.slice(0, 3).map((c) => Math.max(0, Math.min(255, Math.round(c.mean))));
+    const rgb = [means[0] ?? 0, means[1] ?? means[0] ?? 0, means[2] ?? means[0] ?? 0];
+    const toHex = (n: number) => n.toString(16).padStart(2, "0");
+    return { webp: optimized, palette: [...new Set([`#${toHex(rgb[0])}${toHex(rgb[1])}${toHex(rgb[2])}`, "#101418"])] };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Quick add. Default mode: every dropped image joins ONE design's gallery
+ * (each image keeps its own kind / angle / caption). "separate" mode keeps
+ * the old one-design-per-image workflow.
+ */
+export async function bulkImportDesignsAction(formData: FormData) {
+  const user = await requireAdmin(["owner", "admin"]);
+  const mode = formData.get("mode") === "separate" ? "separate" : "group";
+  const category = str(formData, "category", 30);
+  const price = Math.max(0, Math.round(num(formData, "basePrice") ?? 2800));
+  const licenseConfirmed = formData.get("licenseConfirmed") === "on";
+  const artist = str(formData, "artist", 120);
+  if (!category) redirect("/admin/import?error=fields");
+
+  const files = formData.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
+  if (files.length === 0) redirect("/admin/import?error=file");
+  if (files.length > BULK_MAX_FILES) redirect("/admin/import?error=too_many_files");
+
+  // ------------------------------------------------ one design, full gallery
+  if (mode === "group") {
+    const titleFr = str(formData, "titleFr", 80);
+    if (!titleFr) redirect("/admin/import?error=fields");
+    const titleAr = str(formData, "titleAr", 80) || titleFr;
+    const titleEn = str(formData, "titleEn", 80) || titleFr;
+
+    type Candidate = { source: Buffer; kind: (typeof BULK_KINDS)[number]; angle: (typeof BULK_ANGLES)[number]; alt: string };
+    const candidates: Candidate[] = [];
+    let failed = 0;
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      if (file.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        failed += 1;
+        continue;
+      }
+      const rawKind = str(formData, `kind_${i}`, 20);
+      const rawAngle = str(formData, `angle_${i}`, 20);
+      const kind = (BULK_KINDS as readonly string[]).includes(rawKind) ? (rawKind as Candidate["kind"]) : "mockup";
+      const angle = (BULK_ANGLES as readonly string[]).includes(rawAngle) ? (rawAngle as Candidate["angle"]) : "three_quarter";
+      candidates.push({ source: Buffer.from(await file.arrayBuffer()), kind, angle, alt: str(formData, `alt_${i}`, 160) });
+    }
+    if (candidates.length === 0) redirect("/admin/import?error=file");
+
+    let preview: { webp: Buffer; palette: string[] } | null = null;
+    while (candidates.length > 0 && !preview) {
+      preview = await designPreview(candidates[0].source);
+      if (!preview) {
+        candidates.shift();
+        failed += 1;
+      }
+    }
+    if (!preview) redirect("/admin/import?error=file");
+    const chosenPreview = preview;
+
+    const baseSlug = slugify(titleEn || titleFr) || `design-${Date.now()}`;
+    let slug = baseSlug;
+    let n = 1;
+    while (get("SELECT id FROM designs WHERE slug = ?", slug)) slug = `${baseSlug}-${++n}`;
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><image href="data:image/webp;base64,${chosenPreview.webp.toString("base64")}" width="1200" height="800"/></svg>`;
+    const active = licenseConfirmed ? 1 : 0;
+
+    let designId = 0;
+    try {
+      tx(() => {
+        const res = run(
+          `INSERT INTO designs (slug, title_fr, title_ar, title_en, category, palette, tags, svg, artist, license, is_original, popularity, is_active, image_source, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, 0, 0, ?, ?, datetime('now'))`,
+          slug,
+          titleFr,
+          titleAr,
+          titleEn,
+          category,
+          JSON.stringify(chosenPreview.palette),
+          svg,
+          artist || null,
+          licenseConfirmed ? "licensed" : "pending-verification",
+          active,
+          "upload",
+        );
+        designId = Number(res.lastInsertRowid);
+        run("INSERT INTO products (design_id, base_price, is_active) VALUES (?, ?, ?)", designId, price, active);
+      });
+    } catch {
+      redirect("/admin/import?error=file");
+    }
+
+    let added = 0;
+    let printNotice: "print_warning" | "print_reject" | null = null;
+    for (const c of candidates) {
+      const outcome = await addDesignImage({
+        designId,
+        slug,
+        kind: c.kind,
+        angle: c.angle,
+        source: c.source,
+        alt: c.alt || undefined,
+        makePrimary: added === 0,
+      });
+      if (!outcome.ok) {
+        failed += 1;
+        continue;
+      }
+      added += 1;
+      if (outcome.readiness === "reject") printNotice = "print_reject";
+      else if (outcome.readiness === "warning" && !printNotice) printNotice = "print_warning";
+    }
+
+    if (added === 0) {
+      run("DELETE FROM products WHERE design_id = ?", designId);
+      run("DELETE FROM designs WHERE id = ?", designId);
+      audit(user, "design.import_group", "design", slug, `échec · ${failed} fichier(s) ignoré(s) · ${category}`);
+      redirect(`/admin/import?error=file&failed=${failed}`);
+    }
+
+    audit(
+      user,
+      "design.import_group",
+      "design",
+      slug,
+      `${added} image(s) · ${failed} ignoré(s) · ${category} · ${price} DZD · ${licenseConfirmed ? "published" : "draft (licence à confirmer)"}`,
+    );
+    const params = new URLSearchParams({ saved: String(added) });
+    if (failed > 0) params.set("failed", String(failed));
+    if (printNotice) params.set("notice", printNotice);
+    redirect(`/admin/designs/${designId}?${params.toString()}`);
+  }
+
+  // ------------------------------------------------ one design per image
+  let created = 0;
+  let failed = 0;
+
+  for (const file of files) {
+    if (file.size > 10 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      failed += 1;
+      continue;
+    }
+    const source = Buffer.from(await file.arrayBuffer());
+
+    const preview = await designPreview(source);
+    if (!preview) {
+      failed += 1;
+      continue;
+    }
+
+    const title = titleFromFilename(file.name);
+    const baseSlug = slugify(title) || `design-${Date.now()}`;
+    let slug = baseSlug;
+    let n = 1;
+    while (get("SELECT id FROM designs WHERE slug = ?", slug)) slug = `${baseSlug}-${++n}`;
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><image href="data:image/webp;base64,${preview.webp.toString("base64")}" width="1200" height="800"/></svg>`;
+    const active = licenseConfirmed ? 1 : 0;
+
+    let designId = 0;
+    try {
+      tx(() => {
+        const res = run(
+          `INSERT INTO designs (slug, title_fr, title_ar, title_en, category, palette, tags, svg, artist, license, is_original, popularity, is_active, image_source, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, '[]', ?, ?, ?, 0, 0, ?, ?, datetime('now'))`,
+          slug,
+          title,
+          title,
+          title,
+          category,
+          JSON.stringify(preview.palette),
+          svg,
+          artist || null,
+          licenseConfirmed ? "licensed" : "pending-verification",
+          active,
+          "upload",
+        );
+        designId = Number(res.lastInsertRowid);
+        run("INSERT INTO products (design_id, base_price, is_active) VALUES (?, ?, ?)", designId, price, active);
+      });
+    } catch {
+      failed += 1;
+      continue;
+    }
+
+    // Best-effort gallery photo: artwork first, then a looser mockup size.
+    for (const kind of ["artwork", "mockup"] as const) {
+      const photo = await addDesignImage({ designId, slug, kind, angle: "flat", source, makePrimary: true });
+      if (photo.ok) break;
+    }
+
+    created += 1;
+  }
+
+  audit(user, "design.bulk_import", "design", "-", `${created} créé(s) · ${failed} échoué(s) · ${category} · ${price} DZD`);
+  const params = new URLSearchParams();
+  if (created > 0) params.set("saved", String(created));
+  if (failed > 0) params.set("failed", String(failed));
+  if (created === 0) params.set("error", "file");
+  redirect(`/admin/import?${params.toString()}`);
 }
 
 // ------------------------------------------------------------------ promo codes

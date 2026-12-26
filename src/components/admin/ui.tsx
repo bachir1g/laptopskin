@@ -38,12 +38,19 @@ export function StatCard({
   );
 }
 
-export function Flash({ saved, error }: { saved?: boolean; error?: string }) {
-  if (saved) {
-    return <div className="mb-4 rounded-xl border border-success/25 bg-success/8 px-4 py-2.5 text-[12.5px] font-medium text-success">Enregistré.</div>;
-  }
+export function Flash({ saved, error, notice }: { saved?: boolean; error?: string; notice?: string }) {
   if (error) {
     return <div className="mb-4 rounded-xl border border-danger/25 bg-danger/8 px-4 py-2.5 text-[12.5px] font-medium text-danger">{error}</div>;
+  }
+  if (saved) {
+    return (
+      <div className="mb-4 rounded-xl border border-success/25 bg-success/8 px-4 py-2.5 text-[12.5px] font-medium text-success">
+        {notice ?? "Enregistré."}
+      </div>
+    );
+  }
+  if (notice) {
+    return <div className="mb-4 rounded-xl border border-warning/25 bg-warning/8 px-4 py-2.5 text-[12.5px] font-medium text-warning">{notice}</div>;
   }
   return null;
 }

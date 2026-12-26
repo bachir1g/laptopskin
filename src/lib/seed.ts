@@ -1,11 +1,10 @@
 import type { DatabaseSync } from "node:sqlite";
 import { BRANDS, type CoverageKey } from "./seed-data/catalog";
-import { DESIGN_SEEDS } from "./seed-data/designs";
 import { SOUTHERN_WILAYAS, WILAYAS } from "./seed-data/wilayas";
 import { hashPassword } from "./password";
 import { cutPathSvg } from "./print";
 
-export const SEED_VERSION = 8;
+export const SEED_VERSION = 12;
 
 export const COVERAGES: { key: CoverageKey; delta: number }[] = [
   { key: "top_lid", delta: 0 },
@@ -260,45 +259,6 @@ function insertMaterials(db: DatabaseSync) {
   materials.forEach((m, i) => insMaterial.run(...m, i));
 }
 
-function insertDesigns(db: DatabaseSync) {
-  const insDesign = db.prepare(
-    `INSERT INTO designs (slug, title_fr, title_ar, title_en, category, palette, tags, svg, artist, license, is_original, popularity, is_active)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Lamsa Studio', 'original', 1, ?, ?)`,
-  );
-  const insProduct = db.prepare("INSERT OR IGNORE INTO products (design_id, base_price, is_featured, is_active) VALUES (?, ?, ?, ?)");
-  const exists = db.prepare("SELECT id FROM designs WHERE slug = ?");
-  for (const d of DESIGN_SEEDS) {
-    if (exists.get(d.slug)) continue;
-    const active = d.active === false ? 0 : 1;
-    const r = insDesign.run(
-      d.slug,
-      d.titleFr,
-      d.titleAr,
-      d.titleEn,
-      d.category,
-      JSON.stringify(d.palette),
-      JSON.stringify(d.tags),
-      d.svg,
-      d.popularity,
-      active,
-    );
-    insProduct.run(Number(r.lastInsertRowid), d.basePrice, d.featured ? 1 : 0, active);
-  }
-}
-
-// Hidden designs (e.g. retired styles) are archived, not deleted: they remain
-// in the database and can be re-activated from the admin panel.
-function archiveHiddenDesigns(db: DatabaseSync) {
-  const hidden = DESIGN_SEEDS.filter((d) => d.active === false);
-  if (hidden.length === 0) return;
-  const updDesign = db.prepare("UPDATE designs SET is_active = 0 WHERE slug = ?");
-  const updProduct = db.prepare("UPDATE products SET is_active = 0 WHERE design_id = (SELECT id FROM designs WHERE slug = ?)");
-  for (const d of hidden) {
-    updDesign.run(d.slug);
-    updProduct.run(d.slug);
-  }
-}
-
 function insertPromo(db: DatabaseSync) {
   db.prepare("INSERT OR IGNORE INTO promo_codes (code, percent) VALUES (?, ?)").run("LAMSA10", 10);
 }
@@ -319,8 +279,6 @@ export function seedDatabase(db: DatabaseSync) {
     insertCatalog(db);
     insertPricing(db);
     insertMaterials(db);
-    insertDesigns(db);
-    archiveHiddenDesigns(db);
     insertPromo(db);
     stampVersion(db);
     db.exec("COMMIT");
@@ -328,6 +286,19 @@ export function seedDatabase(db: DatabaseSync) {
     db.exec("ROLLBACK");
     throw error;
   }
+}
+
+/**
+ * One-time purge of the legacy hand-made design catalogue (seed v11 → v12).
+ * Order history survives: line snapshots keep their titles/svg, only the live
+ * product links are detached so the rows can go.
+ */
+function purgeSeededDesigns(db: DatabaseSync) {
+  db.exec("UPDATE order_items SET product_id = NULL WHERE product_id IS NOT NULL");
+  db.exec("UPDATE reviews SET product_id = NULL WHERE product_id IS NOT NULL");
+  db.exec("DELETE FROM design_images");
+  db.exec("DELETE FROM products");
+  db.exec("DELETE FROM designs");
 }
 
 // Applies new seed data to an existing database without touching orders,
@@ -340,8 +311,7 @@ export function applySeedUpdates(db: DatabaseSync) {
     insertCatalog(db);
     insertPricing(db);
     insertMaterials(db);
-    insertDesigns(db);
-    archiveHiddenDesigns(db);
+    purgeSeededDesigns(db);
     insertPromo(db);
     stampVersion(db);
     db.exec("COMMIT");

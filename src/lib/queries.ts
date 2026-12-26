@@ -1,6 +1,7 @@
 import { all, get } from "./db";
 import { parseJson } from "./db";
 import { COLOR_ORDER, colorFamilies } from "./colors";
+import { getPrimaryModelImageMap } from "./model-images";
 
 export type ProductListItem = {
   id: number;
@@ -72,6 +73,7 @@ export type FinderModel = {
   lidWidth: number | null;
   lidHeight: number | null;
   coverages: number;
+  image: { thumb: string; alt: string } | null;
 };
 
 export type FinderBrand = {
@@ -109,6 +111,7 @@ export function getFinderData(): FinderBrand[] {
      FROM laptop_models m LEFT JOIN device_templates t ON t.model_id = m.id
      WHERE m.is_active = 1 ORDER BY m.name`,
   );
+  const primaryImages = getPrimaryModelImageMap(models.map((m) => m.id));
   return brands.map((b) => ({
     id: b.id,
     slug: b.slug,
@@ -117,18 +120,22 @@ export function getFinderData(): FinderBrand[] {
     series: series.filter((s) => s.brand_id === b.id).map((s) => ({ id: s.id, name: s.name })),
     models: models
       .filter((m) => m.brand_id === b.id)
-      .map((m) => ({
-        id: m.id,
-        slug: m.slug,
-        name: m.name,
-        seriesId: m.series_id,
-        status: m.status,
-        templateId: m.template_id,
-        templateStatus: m.template_status,
-        lidWidth: m.lid_width_mm,
-        lidHeight: m.lid_height_mm,
-        coverages: m.coverages,
-      })),
+      .map((m) => {
+        const img = primaryImages.get(m.id);
+        return {
+          id: m.id,
+          slug: m.slug,
+          name: m.name,
+          seriesId: m.series_id,
+          status: m.status,
+          templateId: m.template_id,
+          templateStatus: m.template_status,
+          lidWidth: m.lid_width_mm,
+          lidHeight: m.lid_height_mm,
+          coverages: m.coverages,
+          image: img ? { thumb: img.thumb, alt: img.alt } : null,
+        };
+      }),
   }));
 }
 

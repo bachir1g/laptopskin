@@ -1,4 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { ensureFixtureDesign } from "./fixtures/catalogue";
+
+test.beforeAll(() => {
+  ensureFixtureDesign();
+});
 
 test.describe("api", () => {
   test("search: typo tolerant and arabic", async ({ request }) => {

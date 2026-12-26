@@ -98,13 +98,13 @@ export function Header({
   return (
     <header className="sticky top-0 z-50">
       {announcements.length > 0 ? (
-        <div className="overflow-hidden bg-ink text-white/70">
+        <div className="overflow-hidden bg-ink text-white/80">
           <div className="flex h-9 items-center">
-            <div className="flex w-max animate-marquee items-center gap-10 whitespace-nowrap pe-10 text-[11.5px] font-medium tracking-wide hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:ps-4">
+            <div className="flex w-max animate-marquee-slow items-center gap-10 whitespace-nowrap pe-10 font-mono text-[10.5px] uppercase tracking-[0.14em] hover:[animation-play-state:paused] motion-reduce:animate-none motion-reduce:ps-4">
               {[...announcements, ...announcements].map((msg, i) => (
                 <span key={i} className="flex items-center gap-10">
                   {msg}
-                  <span className="size-1 rounded-full bg-lime/80" aria-hidden="true" />
+                  <span className="size-1.5 rotate-45 bg-lime" aria-hidden="true" />
                 </span>
               ))}
             </div>
@@ -112,7 +112,7 @@ export function Header({
         </div>
       ) : null}
 
-      <div className="border-b border-ink/10 bg-paper/90 backdrop-blur-md">
+      <div className="border-b-[1.5px] border-ink bg-paper/95 backdrop-blur-md">
         <div className="container-page">
           <div className="flex h-16 items-center gap-3 md:h-[72px] md:gap-6">
             <button
@@ -206,8 +206,8 @@ export function Header({
                     aria-controls={`mega-${item.mega}`}
                     onMouseEnter={() => openMega(item.mega ?? null)}
                     onClick={() => setMega(mega === item.mega ? null : (item.mega ?? null))}
-                    className={`flex h-8 items-center gap-1 rounded-full px-3.5 text-[13px] font-medium transition-colors hover:bg-ink/5 ${
-                      mega === item.mega ? "bg-ink/5" : ""
+                    className={`flex h-8 items-center gap-1 rounded-full px-3.5 text-[13px] font-semibold transition-colors hover:bg-ink/5 ${
+                      mega === item.mega ? "bg-ink text-white hover:bg-ink" : ""
                     }`}
                   >
                     {item.label}
@@ -218,8 +218,8 @@ export function Header({
                     key={item.key}
                     href={item.href ?? "#"}
                     onMouseEnter={() => openMega(null)}
-                    className={`flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium transition-colors hover:bg-ink/5 ${
-                      item.href && isActive(item.href) ? "bg-ink text-white hover:bg-ink" : ""
+                    className={`flex h-8 items-center rounded-full px-3.5 text-[13px] font-semibold transition-colors hover:bg-ink/5 ${
+                      item.href && isActive(item.href) ? "bg-vermilion text-white hover:bg-vermilion" : ""
                     }`}
                   >
                     {item.label}
@@ -237,7 +237,7 @@ export function Header({
             <div
               id={`mega-${mega}`}
               onMouseEnter={() => openMega(mega)}
-              className="absolute inset-x-0 border-t border-ink/10 bg-paper shadow-[0_30px_60px_-30px_rgba(16,20,24,0.35)]"
+              className="absolute inset-x-0 border-y-[1.5px] border-ink bg-cream shadow-[0_18px_0_rgba(16,20,24,0.08)]"
             >
               <div className="container-page py-7">
                 {mega === "brands" ? (
@@ -307,9 +307,9 @@ export function Header({
                           <Link
                             key={c.key}
                             href={L(`/shop?category=${c.key}`)}
-                            className="group flex items-center gap-2.5 rounded-xl px-2.5 py-2 transition-colors hover:bg-white"
+                            className="group flex items-center gap-2.5 rounded-xl border border-transparent px-2.5 py-2 transition-colors hover:border-ink/15 hover:bg-white"
                           >
-                            <span className="size-6 rounded-lg" style={{ backgroundColor: c.color }} />
+                            <span className="size-6 rounded-lg border border-ink/20" style={{ backgroundColor: c.color }} />
                             <span className="text-[13.5px] font-medium">{c.label}</span>
                           </Link>
                         ))}
@@ -333,10 +333,10 @@ export function Header({
                       </ul>
                     </div>
                     <div className="col-span-3 grid gap-3">
-                      <Link href={L("/custom")} className="group flex flex-col justify-between rounded-2xl bg-lime p-5 text-ink">
+                      <Link href={L("/custom")} className="group flex flex-col justify-between rounded-2xl border-[1.5px] border-ink bg-lime p-5 text-ink shadow-[4px_4px_0_#101418]">
                         <div>
-                          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-lime-ink">{dict.custom.title}</p>
-                          <p className="mt-2 text-lg font-semibold leading-snug">{dict.home.customText.slice(0, 74)}…</p>
+                          <p className="eyebrow text-lime-ink">{dict.custom.title}</p>
+                          <p className="display-title mt-2 text-lg leading-snug">{dict.home.customText.slice(0, 74)}…</p>
                         </div>
                         <span className="mt-3 inline-flex items-center gap-2 text-[13px] font-semibold">
                           {dict.custom.addToCart}

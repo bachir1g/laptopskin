@@ -17,16 +17,15 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 };
 
 export const CATEGORY_KEYS = [
-  "minimal",
-  "geometric",
-  "abstract",
-  "nature",
-  "automotive",
-  "gaming",
-  "tech",
-  "space",
+  "cyber",
   "anime",
-  "artistic",
+  "minimal",
+  "geometry",
+  "gaming",
+  "dark",
+  "nature",
+  "luxury",
+  "algerian",
   "custom",
 ] as const;
 

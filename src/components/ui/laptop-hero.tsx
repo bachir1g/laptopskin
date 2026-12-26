@@ -1,6 +1,6 @@
-// Cinematic three-quarter laptop render used as the homepage hero visual.
-// It is a hand-built vector render (no photos, no licensed 3D assets): metal
-// gradients, keyboard, glass reflections and studio shadows.
+// Stylised three-quarter laptop illustration used as the homepage hero visual.
+// Bold ink outlines, flat blocks of colour and screen artwork mapped in
+// perspective - an editorial illustration rather than a photo or 3D render.
 
 type Pt = [number, number];
 
@@ -28,18 +28,21 @@ export function LaptopHero({
   className?: string;
 }) {
   const href = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  const INK = "#101418";
+  const CREAM = "#F6F3EC";
+  const COBALT = "#2D5BFF";
+  const LIME = "#D9F24A";
+  const VERM = "#FF4D2E";
 
-  // lid (back face) parallelogram
   const BL: Pt = [300, 372];
   const BR: Pt = [640, 408];
   const TL: Pt = [330, 92];
   const TR: Pt = [670, 128];
 
-  // screen inner area (bezel)
-  const iTL: Pt = [338, 112];
+  const iTL: Pt = [342, 114];
   const iTR: Pt = [654, 145];
-  const iBL: Pt = [312, 352];
-  const iBR: Pt = [628, 385];
+  const iBL: Pt = [316, 350];
+  const iBR: Pt = [628, 383];
 
   const W = 1200;
   const H = 800;
@@ -49,11 +52,9 @@ export function LaptopHero({
   const d = (iBL[1] - iTL[1]) / H;
   const matrix = `matrix(${a} ${b} ${c} ${d} ${iTL[0]} ${iTL[1]})`;
 
-  // base / keyboard deck
   const FL: Pt = [190, 548];
   const FR: Pt = [760, 588];
 
-  // keyboard field
   const kBL: Pt = [330, 402];
   const kBR: Pt = [614, 432];
   const kFL: Pt = [268, 514];
@@ -68,15 +69,10 @@ export function LaptopHero({
     for (let col = 0; col < cols; col++) {
       const u0 = 0.05 + (col / cols) * 0.9;
       const u1 = 0.05 + ((col + 0.82) / cols) * 0.9;
-      const p1 = quadPoint(kBL, kBR, kFL, u0, v1);
-      const p2 = quadPoint(kBL, kBR, kFL, u1, v1);
-      const p3 = quadPoint(kBL, kBR, kFL, u1, v0);
-      const p4 = quadPoint(kBL, kBR, kFL, u0, v0);
-      keys.push(poly([p1, p2, p3, p4]));
+      keys.push(poly([quadPoint(kBL, kBR, kFL, u0, v1), quadPoint(kBL, kBR, kFL, u1, v1), quadPoint(kBL, kBR, kFL, u1, v0), quadPoint(kBL, kBR, kFL, u0, v0)]));
     }
   }
 
-  // trackpad
   const tp = [
     quadPoint(kBL, kBR, kFL, 0.38, 0.62),
     quadPoint(kBL, kBR, kFL, 0.62, 0.62),
@@ -84,132 +80,117 @@ export function LaptopHero({
     quadPoint(kBL, kBR, kFL, 0.38, 0.9),
   ];
 
-  const speakerDots: Pt[] = [];
-  for (let r = 0; r < 8; r++) {
-    for (let col = 0; col < 2; col++) {
-      speakerDots.push(quadPoint(kBL, kBR, kFL, 0.015 + col * 0.02, 0.15 + r * 0.09));
-      speakerDots.push(quadPoint(kBL, kBR, kFL, 0.965 + col * 0.02, 0.15 + r * 0.09));
-    }
-  }
-
   return (
     <svg viewBox="150 50 660 590" className={className} role="img" aria-label={alt}>
       <defs>
         <clipPath id="hero-screen">
           <polygon points={poly([iTL, iTR, iBR, iBL])} />
         </clipPath>
-        <linearGradient id="hero-lid" x1="0" y1="0" x2="0.6" y2="1">
-          <stop offset="0" stopColor="#454E59" />
-          <stop offset="0.35" stopColor="#262D35" />
-          <stop offset="0.7" stopColor="#171C22" />
-          <stop offset="1" stopColor="#0A0D10" />
-        </linearGradient>
-        <linearGradient id="hero-deck" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#333B44" />
-          <stop offset="0.25" stopColor="#1D232A" />
-          <stop offset="1" stopColor="#0B0E12" />
-        </linearGradient>
-        <linearGradient id="hero-edge" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.4" />
-          <stop offset="0.15" stopColor="#ffffff" stopOpacity="0.05" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-        </linearGradient>
-        <linearGradient id="hero-glare" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.28" />
-          <stop offset="0.3" stopColor="#ffffff" stopOpacity="0.06" />
-          <stop offset="0.55" stopColor="#ffffff" stopOpacity="0" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0.05" />
-        </linearGradient>
-        <linearGradient id="hero-screenlight" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#C6F135" stopOpacity="0.14" />
-          <stop offset="1" stopColor="#C6F135" stopOpacity="0" />
-        </linearGradient>
-        <radialGradient id="hero-floor" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#000000" stopOpacity="0.55" />
-          <stop offset="1" stopColor="#000000" stopOpacity="0" />
-        </radialGradient>
-        <filter id="hero-blur" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="16" />
-        </filter>
-        <filter id="hero-blur-sm" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="5" />
-        </filter>
+        <pattern id="hero-dots" width="14" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.5" fill={INK} opacity="0.22" />
+        </pattern>
       </defs>
 
-      {/* floor shadow */}
-      <ellipse cx="470" cy="600" rx="330" ry="46" fill="url(#hero-floor)" />
-      <ellipse cx="470" cy="585" rx="240" ry="20" fill="#000" opacity="0.5" filter="url(#hero-blur)" />
+      {/* hard graphic shadow */}
+      <path
+        d={`M${FL[0] - 40} ${FL[1] + 46} L${FR[0] + 36} ${FR[1] + 46} L${BR[0] + 46} ${BR[1] + 66} L${BL[0] - 14} ${BL[1] + 62} Z`}
+        fill={INK}
+        opacity="0.2"
+      />
+      <path
+        d={`M${FL[0] - 10} ${FL[1] + 30} L${FR[0] + 16} ${FR[1] + 30} L${BR[0] + 20} ${BR[1] + 44} L${BL[0] - 4} ${BL[1] + 38} Z`}
+        fill="url(#hero-dots)"
+      />
+
+      {/* lid back face */}
+      <polygon points={poly([BL, BR, TR, TL])} fill={INK} />
+      <polygon points={poly([BL, BR, TR, TL])} fill="none" stroke={INK} strokeWidth="10" strokeLinejoin="round" />
+      <polygon points={poly([[BL[0] + 6, BL[1] - 4], [BR[0] - 6, BR[1] - 4], [TR[0] - 6, TR[1] + 4], [TL[0] + 6, TL[1] + 4]])} fill="#1A222C" />
+      {/* lime spine stripe */}
+      <polygon points={poly([[(BL[0] + TL[0]) / 2, (BL[1] + TL[1]) / 2], [(BR[0] + TR[0]) / 2, (BR[1] + TR[1]) / 2], [(BR[0] + TR[0]) / 2 + 3, (BR[1] + TR[1]) / 2 + 14], [(BL[0] + TL[0]) / 2 + 3, (BL[1] + TL[1]) / 2 + 14]])} fill={LIME} opacity="0.9" />
+      {/* top edge highlight */}
+      <path d={`M${TL[0]} ${TL[1]} L${TR[0]} ${TR[1]}`} stroke={INK} strokeWidth="10" strokeLinecap="round" />
+      <path d={`M${TL[0] + 8} ${TL[1] + 10} L${TR[0] - 8} ${TR[1] + 8}`} stroke="#fff" strokeOpacity="0.18" strokeWidth="2.5" />
 
       {/* base deck */}
-      <polygon points={poly([FL, FR, BR, BL])} fill="url(#hero-deck)" />
-      <polygon points={poly([FL, FR, BR, BL])} fill="none" stroke="#000" strokeOpacity="0.6" strokeWidth="2" />
-      <polygon points={poly([[FL[0] + 14, FL[1] - 10], [FR[0] - 14, FR[1] - 10], [BR[0] - 8, BR[1] + 4], [BL[0] + 8, BL[1] + 4]])} fill="#14181E" opacity="0.55" />
+      <polygon points={poly([FL, FR, BR, BL])} fill={COBALT} />
+      <polygon points={poly([FL, FR, BR, BL])} fill="none" stroke={INK} strokeWidth="7" strokeLinejoin="round" />
+      <polygon points={poly([[FL[0] + 12, FL[1] - 8], [FR[0] - 12, FR[1] - 8], [BR[0] - 10, BR[1] + 2], [BL[0] + 10, BL[1] + 2]])} fill={INK} opacity="0.25" />
 
       {/* keyboard field */}
-      <polygon points={poly([kFL, kFR, kBR, kBL])} fill="#0E1217" />
-      <g fill="#262E37" stroke="#0A0D11" strokeWidth="0.6">
+      <polygon points={poly([kFL, kFR, kBR, kBL])} fill="#16244F" stroke={INK} strokeWidth="4" />
+      <g fill={CREAM} stroke={INK} strokeWidth="1">
         {keys.map((points, i) => (
           <polygon key={i} points={points} />
         ))}
       </g>
 
       {/* function row + power key */}
-      <polygon points={poly([quadPoint(kBL, kBR, kFL, 0.05, 0.86), quadPoint(kBL, kBR, kFL, 0.95, 0.86), quadPoint(kBL, kBR, kFL, 0.95, 0.93), quadPoint(kBL, kBR, kFL, 0.05, 0.93)])} fill="#161B21" stroke="#0A0D11" strokeWidth="0.6" />
-      <circle cx={quadPoint(kBL, kBR, kFL, 0.97, 0.9)[0]} cy={quadPoint(kBL, kBR, kFL, 0.97, 0.9)[1]} r="3.4" fill="#2B333C" />
+      <polygon
+        points={poly([
+          quadPoint(kBL, kBR, kFL, 0.05, 0.86),
+          quadPoint(kBL, kBR, kFL, 0.95, 0.86),
+          quadPoint(kBL, kBR, kFL, 0.95, 0.93),
+          quadPoint(kBL, kBR, kFL, 0.05, 0.93),
+        ])}
+        fill={CREAM}
+        stroke={INK}
+        strokeWidth="1"
+      />
+      <circle cx={quadPoint(kBL, kBR, kFL, 0.97, 0.9)[0]} cy={quadPoint(kBL, kBR, kFL, 0.97, 0.9)[1]} r="4" fill={VERM} stroke={INK} strokeWidth="1.5" />
 
       {/* trackpad */}
-      <polygon points={poly(tp)} fill="#20262E" stroke="#0A0D11" strokeWidth="1" />
-      <polygon points={poly([tp[0], tp[1], [tp[1][0] - 2, tp[1][1] - 3], [tp[0][0] - 2, tp[0][1] - 3]])} fill="#ffffff" opacity="0.05" />
-
-      {/* speakers */}
-      <g fill="#2B333C" opacity="0.8">
-        {speakerDots.map((p, i) => (
-          <circle key={i} cx={p[0]} cy={p[1]} r="1.5" />
-        ))}
-      </g>
+      <polygon points={poly(tp)} fill="#1E3FB8" stroke={INK} strokeWidth="3" />
 
       {/* front lip */}
-      <path d={`M${FL[0]} ${FL[1]} L${FR[0]} ${FR[1]} L${FR[0] + 10} ${FR[1] + 14} Q${FR[0] - 20} ${FR[1] + 22} ${FL[0] - 30} ${FL[1] + 16} Z`} fill="#080B0E" />
-      <path d={`M${FL[0] - 20} ${FL[1] + 2} L${FR[0] + 4} ${FR[1] + 2}`} stroke="#ffffff" strokeOpacity="0.12" strokeWidth="1.4" />
+      <path
+        d={`M${FL[0]} ${FL[1]} L${FR[0]} ${FR[1]} L${FR[0] + 10} ${FR[1] + 16} Q${FR[0] - 20} ${FR[1] + 24} ${FL[0] - 30} ${FL[1] + 18} Z`}
+        fill={INK}
+      />
+      <path d={`M${FL[0] - 4} ${FL[1] + 8} L${FR[0] + 4} ${FR[1] + 8}`} stroke={LIME} strokeWidth="3" />
 
       {/* hinge */}
-      <polygon points={poly([[BL[0], BL[1] - 2], [BR[0], BR[1] - 2], [BR[0], BR[1] + 9], [BL[0], BL[1] + 9]])} fill="#05070A" />
+      <polygon points={poly([[BL[0], BL[1] - 4], [BR[0], BR[1] - 4], [BR[0], BR[1] + 8], [BL[0], BL[1] + 8]])} fill={INK} />
 
-      {/* lid */}
-      <polygon points={poly([BL, BR, TR, TL])} fill="url(#hero-lid)" />
-      <polygon points={poly([BL, BR, TR, TL])} fill="url(#hero-edge)" />
-      <polygon points={poly([BL, BR, TR, TL])} fill="none" stroke="#000" strokeOpacity="0.55" strokeWidth="1.5" />
-
+      {/* screen bezel */}
+      <polygon points={poly([iTL, iTR, iBR, iBL])} fill="#06080B" />
+      <polygon points={poly([iTL, iTR, iBR, iBL])} fill="none" stroke={INK} strokeWidth="4" />
       {/* chin + camera */}
-      <polygon points={poly([iBL, iBR, [iBR[0], iBR[1] + 12], [iBL[0], iBL[1] + 12]])} fill="#06080B" />
-      <circle cx={(iTL[0] + iTR[0]) / 2} cy={(iTL[1] + iTR[1]) / 2 - 7} r="2.6" fill="#11161C" />
-      <circle cx={(iTL[0] + iTR[0]) / 2 - 0.7} cy={(iTL[1] + iTR[1]) / 2 - 7.7} r="0.8" fill="#3B4650" />
-
-      {/* bezel */}
-      <polygon points={poly([iTL, iTR, iBR, iBL])} fill="#04060A" />
+      <polygon points={poly([iBL, iBR, [iBR[0], iBR[1] + 14], [iBL[0], iBL[1] + 14]])} fill="#06080B" />
+      <circle cx={(iTL[0] + iTR[0]) / 2} cy={(iTL[1] + iTR[1]) / 2 - 8} r="3" fill={LIME} />
 
       {/* artwork on screen, affine-mapped into the screen quad */}
       <g clipPath="url(#hero-screen)">
         <g transform={matrix}>
           <image href={href} width={W} height={H} preserveAspectRatio="xMidYMid slice" />
         </g>
-        <polygon points={poly([iTL, iTR, iBR, iBL])} fill="url(#hero-glare)" />
-        <polygon points={poly([iTL, iTR, iBR, iBL])} fill="url(#hero-screenlight)" />
-        {/* diagonal studio reflection */}
-        <polygon points={poly([[iTL[0] + 30, iTL[1]], [iTL[0] + 150, iTL[1]], [iBL[0] + 30, iBL[1]], [iBL[0] - 90, iBL[1]]])} fill="#ffffff" opacity="0.06" />
+        <polygon points={poly([iTL, iTR, iBR, iBL])} fill="#fff" opacity="0.06" />
+        <polygon points={poly([[iTL[0] + 34, iTL[1]], [iTL[0] + 110, iTL[1]], [iBL[0] + 20, iBL[1]], [iBL[0] - 56, iBL[1]]])} fill="#fff" opacity="0.18" />
+        <polygon points={poly([[iTL[0] + 132, iTL[1]], [iTL[0] + 152, iTL[1]], [iBL[0] + 62, iBL[1]], [iBL[0] + 42, iBL[1]]])} fill="#fff" opacity="0.12" />
       </g>
-      <polygon points={poly([iTL, iTR, iBR, iBL])} fill="none" stroke="#000" strokeOpacity="0.8" strokeWidth="1.6" />
+      <polygon points={poly([iTL, iTR, iBR, iBL])} fill="none" stroke={INK} strokeWidth="5" />
 
-      {/* screen bloom on the deck */}
-      <polygon points={poly([kBL, kBR, kFL, kFR])} fill="#C6F135" opacity="0.03" />
+      {/* atelier sticker on the lid corner */}
+      <g transform="translate(606 372) rotate(-14)">
+        <circle r="40" fill={LIME} stroke={INK} strokeWidth="5" />
+        <circle r="31" fill="none" stroke={INK} strokeWidth="1.8" strokeDasharray="4 5" />
+        <text y="-3" textAnchor="middle" fontSize="14" fontWeight="900" fill={INK} fontFamily="Arial, sans-serif" letterSpacing="1">
+          LAMSA
+        </text>
+        <text y="11" textAnchor="middle" fontSize="8" fontWeight="700" fill={INK} fontFamily="Arial, sans-serif" letterSpacing="1.5">
+          ATELIER
+        </text>
+        <text y="21" textAnchor="middle" fontSize="7" fontWeight="700" fill={INK} fontFamily="Arial, sans-serif" letterSpacing="2">
+          DZ
+        </text>
+      </g>
 
-      {/* lid specular edge */}
-      <path d={`M${TL[0]} ${TL[1]} L${TR[0]} ${TR[1]}`} stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1.6" />
-      <path d={`M${BL[0]} ${BL[1]} L${TL[0]} ${TL[1]}`} stroke="#ffffff" strokeOpacity="0.12" strokeWidth="1.2" />
-
-      {/* floor reflection */}
-      <g opacity="0.08" filter="url(#hero-blur-sm)">
-        <polygon points={poly([[FL[0], FL[1] + 18], [FR[0], FR[1] + 18], [FR[0] - 40, FR[1] + 60], [FL[0] + 40, FL[1] + 54]])} fill="#C6F135" />
+      {/* little vermilion decal on the deck */}
+      <g transform="translate(700 566) rotate(8)">
+        <rect x="-27" y="-13" width="54" height="26" rx="4" fill={VERM} stroke={INK} strokeWidth="3" />
+        <text y="4" textAnchor="middle" fontSize="10" fontWeight="900" fill={INK} fontFamily="Arial, sans-serif" letterSpacing="1.5">
+          N°01
+        </text>
       </g>
     </svg>
   );

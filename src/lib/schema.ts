@@ -107,6 +107,46 @@ CREATE TABLE IF NOT EXISTS designs (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS design_images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  design_id INTEGER NOT NULL REFERENCES designs(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'mockup',
+  angle TEXT NOT NULL DEFAULT 'three_quarter',
+  path TEXT NOT NULL,
+  thumb_path TEXT,
+  width INTEGER,
+  height INTEGER,
+  bytes INTEGER,
+  alt TEXT,
+  alt_ar TEXT,
+  alt_fr TEXT,
+  alt_en TEXT,
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_primary INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS model_images (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  model_id INTEGER NOT NULL REFERENCES laptop_models(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'photo',
+  angle TEXT NOT NULL DEFAULT 'three_quarter',
+  path TEXT NOT NULL,
+  thumb_path TEXT,
+  width INTEGER,
+  height INTEGER,
+  bytes INTEGER,
+  alt TEXT,
+  alt_ar TEXT,
+  alt_fr TEXT,
+  alt_en TEXT,
+  sort INTEGER NOT NULL DEFAULT 0,
+  is_primary INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS materials (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT UNIQUE NOT NULL,
@@ -352,5 +392,8 @@ CREATE INDEX IF NOT EXISTS idx_order_items_order ON order_items(order_id);
 CREATE INDEX IF NOT EXISTS idx_events_order ON order_events(order_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_product ON reviews(product_id);
 CREATE INDEX IF NOT EXISTS idx_communes_wilaya ON communes(wilaya_code);
-
+CREATE UNIQUE INDEX IF NOT EXISTS idx_design_images_path ON design_images(path);
+CREATE INDEX IF NOT EXISTS idx_design_images_design ON design_images(design_id, is_active, sort);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_model_images_path ON model_images(path);
+CREATE INDEX IF NOT EXISTS idx_model_images_model ON model_images(model_id, is_active, sort);
 `;

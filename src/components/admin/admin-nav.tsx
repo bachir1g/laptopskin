@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Chat,
+  Clock,
   Filter,
   Home,
   Laptop,
@@ -21,6 +22,7 @@ import {
 
 const items = [
   { href: "/admin", label: "Tableau de bord", icon: Home },
+  { href: "/admin/processing", label: "Traitement", icon: Clock },
   { href: "/admin/orders", label: "Commandes", icon: Package },
   { href: "/admin/production", label: "Production", icon: Printer },
   { href: "/admin/payments", label: "Paiements", icon: Wallet },

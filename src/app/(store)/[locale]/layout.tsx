@@ -107,7 +107,7 @@ export default async function StoreLayout({
         <main id="main" className="flex-1 pb-16 md:pb-0">
           {children}
         </main>
-        <Footer locale={locale} dict={dict} settings={footerSettings} brands={brands} />
+        <Footer locale={locale} dict={dict} settings={footerSettings} brands={brands} categories={categories} />
         <CartDrawer locale={locale} dict={dict} />
         <ContactWidget
           locale={locale}

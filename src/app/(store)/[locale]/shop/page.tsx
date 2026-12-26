@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getDictionary } from "@/lib/i18n";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getCatalog, getCategoryCounts, getFinderData, getMaterials, getQuickModels } from "@/lib/queries";
+import { getPrimaryImageMap } from "@/lib/design-images";
 import { COLOR_LABELS, COLOR_SWATCH, type ColorFamily } from "@/lib/colors";
 import { categoryLabel, localTitle, materialName } from "@/lib/localize";
 import { ProductCard } from "@/components/store/product-card";
@@ -48,6 +49,7 @@ export default async function ShopPage({
     modelSlug: take("model"),
   };
   const { items, total, colors, model, modelCompatible } = getCatalog(filters);
+  const primaryImages = getPrimaryImageMap(items.map((i) => i.slug));
   const categories = getCategoryCounts();
   const finder = getFinderData();
   const quickModels = getQuickModels();
@@ -85,14 +87,17 @@ export default async function ShopPage({
 
   return (
     <div className="container-page py-8 md:py-12">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-clay-deep">{dict.nav.shop}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight md:text-4xl">{dict.catalog.title}</h1>
-          <p className="mt-1 text-[13px] text-muted">{dict.catalog.subtitle}</p>
+          <p className="eyebrow flex items-center gap-2 text-vermilion">
+            <span aria-hidden="true" className="inline-block h-px w-6 bg-vermilion" />
+            {dict.nav.shop}
+          </p>
+          <h1 className="display-title mt-2 text-[clamp(2.2rem,4.4vw,3.6rem)]">{dict.catalog.title}</h1>
+          <p className="mt-2 text-[13px] text-muted">{dict.catalog.subtitle}</p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-[12px] font-medium text-muted">{dict.catalog.count.replace("{count}", String(total))}</span>
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">{dict.catalog.count.replace("{count}", String(total))}</span>
           <SortSelect
             value={filters.sort ?? "popular"}
             label={dict.common.sort}
@@ -150,17 +155,17 @@ export default async function ShopPage({
         </div>
       ) : null}
 
-      <div className="mb-4 flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
-        <Link href={hrefWith({ category: undefined })} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors ${!filters.category ? "border-ink bg-ink text-white" : "border-ink/15 bg-white/60 hover:border-ink/40"}`}>
+      <div className="no-scrollbar mb-5 flex gap-1.5 overflow-x-auto pb-1">
+        <Link href={hrefWith({ category: undefined })} className={`shrink-0 rounded-full border-[1.5px] border-ink px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${!filters.category ? "bg-vermilion text-white" : "bg-cream hover:bg-lime"}`}>
           {dict.common.all}
         </Link>
         {categories.map((c) => (
           <Link
             key={c.category}
             href={hrefWith({ category: c.category })}
-            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[12px] font-medium transition-colors ${filters.category === c.category ? "border-ink bg-ink text-white" : "border-ink/15 bg-white/60 hover:border-ink/40"}`}
+            className={`shrink-0 rounded-full border-[1.5px] border-ink px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${filters.category === c.category ? "bg-vermilion text-white" : "bg-cream hover:bg-lime"}`}
           >
-            {categoryLabel(dict, c.category)} <span className="opacity-50">· {c.count}</span>
+            {categoryLabel(dict, c.category)} <span className="opacity-60">· {c.count}</span>
           </Link>
         ))}
       </div>
@@ -181,12 +186,12 @@ export default async function ShopPage({
 
       <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
         <aside className="lg:sticky lg:top-32 lg:self-start">
-          <details className="group rounded-2xl border border-ink/10 bg-white/60 lg:border-0 lg:bg-transparent" open>
-            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[13px] font-semibold lg:px-0 lg:py-0">
+          <details className="ink-card group rounded-[22px] lg:open:block" open>
+            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[13px] font-semibold">
               <span className="flex items-center gap-2"><Filter size={15} /> {dict.common.filters}</span>
-              <span className="text-[11px] text-muted lg:hidden group-open:hidden">{dict.common.apply}</span>
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted lg:hidden group-open:hidden">{dict.common.apply}</span>
             </summary>
-            <form action={L("/shop")} method="get" className="space-y-4 px-4 pb-4 pt-2 lg:px-0 lg:pb-0">
+            <form action={L("/shop")} method="get" className="space-y-4 px-4 pb-4 pt-1">
               {filters.sort ? <input type="hidden" name="sort" value={filters.sort} /> : null}
               {filters.q ? <input type="hidden" name="q" value={filters.q} /> : null}
               <div className="space-y-1.5">
@@ -230,7 +235,7 @@ export default async function ShopPage({
                   <input type="number" min={0} step={100} name="price_max" placeholder={dict.catalog.priceMax} defaultValue={filters.priceMax ?? ""} className="h-10 w-full rounded-xl border border-ink/15 bg-white px-2.5 text-[12.5px]" />
                 </div>
               </div>
-              <button type="submit" className="h-10 w-full rounded-full bg-ink text-[12.5px] font-semibold text-white">
+              <button type="submit" className="h-10 w-full rounded-full border-[1.5px] border-ink bg-ink text-[12.5px] font-semibold text-white transition-colors hover:bg-vermilion">
                 {dict.common.apply}
               </button>
               <div className="hidden flex-wrap gap-1.5 lg:flex">
@@ -241,9 +246,9 @@ export default async function ShopPage({
             </form>
           </details>
 
-          <div className="mt-4 hidden rounded-2xl bg-ink p-4 text-white lg:block">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-lime">{dict.nav.finder}</p>
-            <p className="mt-1 text-[12.5px] leading-relaxed text-white/70">{dict.finder.subtitle}</p>
+          <div className="mt-4 hidden rounded-[22px] border-[1.5px] border-ink bg-ink p-4 text-white shadow-[5px_5px_0_#D9F24A] lg:block">
+            <p className="eyebrow text-lime">{dict.nav.finder}</p>
+            <p className="mt-2 text-[12.5px] leading-relaxed text-white/70">{dict.finder.subtitle}</p>
             <Link href={L("/finder")} className="mt-3 inline-flex h-9 items-center gap-1.5 rounded-full bg-lime px-3.5 text-[12px] font-bold text-ink">
               {dict.home.heroCta2}
               <ArrowRight size={13} className="rtl:rotate-180" />
@@ -268,7 +273,7 @@ export default async function ShopPage({
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-10 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
               {items.map((p) => (
                 <ProductCard
                   key={p.id}
@@ -282,6 +287,7 @@ export default async function ShopPage({
                     compareAt: p.compareAt,
                     category: p.category,
                     badge: p.badge,
+                    image: primaryImages.get(p.slug) ?? null,
                   }}
                   locale={locale}
                   dict={dict}

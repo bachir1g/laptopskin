@@ -1,16 +1,27 @@
 export const CATEGORY_COLORS: Record<string, string> = {
+  cyber: "#18E0C0",
+  anime: "#F2B8C6",
   minimal: "#E8E2D6",
-  geometric: "#1E2A38",
-  abstract: "#5B2EFF",
-  nature: "#3D5A45",
-  automotive: "#4A5562",
+  geometry: "#FF4D2E",
   gaming: "#FF2E88",
-  tech: "#18E0C0",
-  space: "#0A0F1E",
-  anime: "#F4F1EA",
-  artistic: "#D98E55",
+  dark: "#1B1030",
+  nature: "#3D5A45",
+  luxury: "#C9A227",
+  algerian: "#0E7C66",
   custom: "#C6F135",
 };
+
+export const COLLECTION_KEYS = [
+  "cyber",
+  "anime",
+  "minimal",
+  "geometry",
+  "gaming",
+  "dark",
+  "nature",
+  "luxury",
+  "algerian",
+] as const;
 
 export const COVERAGE_LABEL_KEYS: Record<string, string> = {
   top_lid: "top_lid",

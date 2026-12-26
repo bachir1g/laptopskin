@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import type { Locale } from "@/lib/i18n/config";
 import { formatDZD } from "@/lib/money";
@@ -18,12 +18,15 @@ export type PanelCoverage = {
   tolerance_mm: number;
 };
 
+export type PanelModelImage = { src: string; thumb: string; alt: string };
+
 export type PanelModel = {
   id: number;
   slug: string;
   name: string;
   brand: string;
   status: string;
+  images?: PanelModelImage[];
   template: {
     id: number;
     version: string;
@@ -69,8 +72,15 @@ export function PurchasePanel({
   const [materialId, setMaterialId] = useState<number>(materials[0]?.id ?? 0);
   const [customText, setCustomText] = useState("");
   const [error, setError] = useState("");
+  const [imageIdx, setImageIdx] = useState(0);
 
   const model = models.find((m) => m.id === modelId) ?? null;
+  const modelImages = model?.images ?? [];
+  const activeImage = modelImages[Math.min(imageIdx, modelImages.length - 1)] ?? null;
+
+  useEffect(() => {
+    setImageIdx(0);
+  }, [modelId]);
   const availableCoverages = useMemo(
     () =>
       (model?.template?.coverages ?? []).filter(
@@ -153,6 +163,40 @@ export function PurchasePanel({
               {model.template?.status === "verified" ? dict.product.verified : dict.product.provisional}
             </span>
             {model.template ? <span className="text-muted">{dict.product.templateVersion} v{model.template.version}</span> : null}
+          </div>
+        ) : null}
+
+        {activeImage ? (
+          <div className="mt-3">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{dict.product.modelPhotos}</p>
+            <div className="mt-1.5 overflow-hidden rounded-xl border border-ink/10 bg-ink/5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={activeImage.src}
+                alt={activeImage.alt || `${model?.brand} ${model?.name}`}
+                className="aspect-[16/10] w-full object-cover"
+                loading="lazy"
+              />
+            </div>
+            {modelImages.length > 1 ? (
+              <div className="mt-1.5 flex gap-1.5 overflow-x-auto pb-0.5">
+                {modelImages.map((img, i) => (
+                  <button
+                    key={img.src}
+                    type="button"
+                    onClick={() => setImageIdx(i)}
+                    aria-label={`${dict.product.modelPhotos} ${i + 1}`}
+                    aria-pressed={i === Math.min(imageIdx, modelImages.length - 1)}
+                    className={`size-12 shrink-0 overflow-hidden rounded-lg border-2 transition-colors ${
+                      i === Math.min(imageIdx, modelImages.length - 1) ? "border-ink" : "border-transparent opacity-70 hover:opacity-100"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={img.thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            ) : null}
           </div>
         ) : null}
 
