@@ -4,7 +4,21 @@ export function sameOrigin(req: NextRequest): boolean {
   const origin = req.headers.get("origin");
   if (!origin) return true;
   try {
-    return new URL(origin).host === req.nextUrl.host;
+    const originHost = new URL(origin).host.toLowerCase();
+    const hosts = new Set<string>([req.nextUrl.host.toLowerCase()]);
+    const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    if (forwardedHost) hosts.add(forwardedHost.toLowerCase());
+    const host = req.headers.get("host")?.trim();
+    if (host) hosts.add(host.toLowerCase());
+    const site = process.env.NEXT_PUBLIC_SITE_URL;
+    if (site) {
+      try {
+        hosts.add(new URL(site).host.toLowerCase());
+      } catch {
+        // ignore malformed site URL
+      }
+    }
+    return hosts.has(originHost);
   } catch {
     return false;
   }
