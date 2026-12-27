@@ -283,16 +283,22 @@ async function createPgDb(): Promise<Db> {
   const pool = createPool();
   const client = await pool.connect();
   try {
-    await client.query("SELECT pg_advisory_lock($1)", [834712301]);
-    await client.query(SCHEMA_PG_SQL);
-    await client.query(
-      "ALTER TABLE designs ADD COLUMN IF NOT EXISTS description_fr TEXT, ADD COLUMN IF NOT EXISTS description_ar TEXT, ADD COLUMN IF NOT EXISTS description_en TEXT, ADD COLUMN IF NOT EXISTS image_source TEXT, ADD COLUMN IF NOT EXISTS license_note TEXT, ADD COLUMN IF NOT EXISTS updated_at TEXT",
-    );
-    const exec = pgClientExecutor(client, true);
-    await checkSeed(exec);
+    await client.query("BEGIN");
+    try {
+      await client.query("SELECT pg_advisory_xact_lock($1)", [834712301]);
+      await client.query(SCHEMA_PG_SQL);
+      await client.query(
+        "ALTER TABLE designs ADD COLUMN IF NOT EXISTS description_fr TEXT, ADD COLUMN IF NOT EXISTS description_ar TEXT, ADD COLUMN IF NOT EXISTS description_en TEXT, ADD COLUMN IF NOT EXISTS image_source TEXT, ADD COLUMN IF NOT EXISTS license_note TEXT, ADD COLUMN IF NOT EXISTS updated_at TEXT",
+      );
+      const exec = pgClientExecutor(client, true);
+      await checkSeed(exec);
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    }
     return pgPoolExecutor(pool);
   } finally {
-    await client.query("SELECT pg_advisory_unlock($1)", [834712301]).catch(() => {});
     client.release();
   }
 }
