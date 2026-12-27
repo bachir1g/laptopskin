@@ -16,11 +16,11 @@ export const dynamic = "force-dynamic";
 export default async function AdminSettingsPage({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const user = await requireAdmin(["owner", "admin"]);
   const { saved, error } = await searchParams;
-  const s = getSettings();
-  const announcements = all<{ id: number; message_fr: string; message_ar: string; message_en: string | null; is_active: number }>(
+  const s = await getSettings();
+  const announcements = await all<{ id: number; message_fr: string; message_ar: string; message_en: string | null; is_active: number }>(
     "SELECT * FROM announcements ORDER BY sort",
   );
-  const promos = all<{ code: string; percent: number; is_active: number }>(
+  const promos = await all<{ code: string; percent: number; is_active: number }>(
     "SELECT code, percent, is_active FROM promo_codes ORDER BY code",
   );
 

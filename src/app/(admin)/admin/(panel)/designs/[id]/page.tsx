@@ -82,7 +82,7 @@ export default async function AdminDesignPage({
   const designId = Number(id);
   if (!Number.isInteger(designId)) notFound();
 
-  const design = get<{
+  const design = await get<{
     id: number;
     product_id: number;
     slug: string;
@@ -116,7 +116,7 @@ export default async function AdminDesignPage({
   );
   if (!design) notFound();
 
-  const images = getDesignImages(designId);
+  const images = await getDesignImages(designId);
   const input = "h-9 rounded-lg border border-ink/15 bg-white px-2.5 text-[12px]";
   const smallInput = "h-8 rounded-lg border border-ink/15 bg-white px-2 text-[11px]";
 

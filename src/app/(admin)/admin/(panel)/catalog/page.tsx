@@ -11,11 +11,11 @@ export default async function AdminCatalogPage({ searchParams }: { searchParams:
   await requireAdmin();
   const { saved, error } = await searchParams;
 
-  const brands = all<{ id: number; slug: string; name: string; accent: string | null; models: number }>(
+  const brands = await all<{ id: number; slug: string; name: string; accent: string | null; models: number }>(
     `SELECT b.id, b.slug, b.name, b.accent, COUNT(m.id) AS models FROM brands b LEFT JOIN laptop_models m ON m.brand_id = b.id GROUP BY b.id ORDER BY b.sort`,
   );
-  const series = all<{ id: number; brand_id: number; name: string }>("SELECT id, brand_id, name FROM laptop_series ORDER BY sort");
-  const models = all<{
+  const series = await all<{ id: number; brand_id: number; name: string }>("SELECT id, brand_id, name FROM laptop_series ORDER BY sort");
+  const models = await all<{
     id: number;
     name: string;
     slug: string;

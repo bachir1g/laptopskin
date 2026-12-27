@@ -227,26 +227,27 @@ export async function addDesignImage(input: AddImageInput): Promise<AddImageOutc
 
   try {
     let imageId = 0;
-    tx(() => {
+    await tx(async (tx) => {
       const primary =
         input.makePrimary === true ||
-        get<{ c: number }>(
+        (await tx.get<{ c: number }>(
           "SELECT COUNT(*) AS c FROM design_images WHERE design_id = ? AND is_active = 1",
           input.designId,
-        )?.c === 0;
+        ))?.c === 0;
 
-      if (primary) run("UPDATE design_images SET is_primary = 0 WHERE design_id = ?", input.designId);
+      if (primary) await tx.run("UPDATE design_images SET is_primary = 0 WHERE design_id = ?", input.designId);
 
       const nextSort =
-        (get<{ s: number | null }>(
+        ((await tx.get<{ s: number | null }>(
           "SELECT MAX(sort) AS s FROM design_images WHERE design_id = ?",
           input.designId,
-        )?.s ?? -1) + 1;
+        ))?.s ?? -1) + 1;
 
-      const res = run(
+      const res = await tx.get<{ id: number }>(
         `INSERT INTO design_images
            (design_id, kind, angle, path, thumb_path, width, height, bytes, alt, alt_ar, alt_fr, alt_en, sort, is_primary)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         RETURNING id`,
         input.designId,
         input.kind,
         input.angle,
@@ -262,7 +263,7 @@ export async function addDesignImage(input: AddImageInput): Promise<AddImageOutc
         nextSort,
         primary ? 1 : 0,
       );
-      imageId = Number(res.lastInsertRowid);
+      imageId = Number(res?.id ?? 0);
     });
     return { ok: true, imageId, readiness: processed.readiness, notice: processed.notice };
   } catch {
@@ -272,24 +273,24 @@ export async function addDesignImage(input: AddImageInput): Promise<AddImageOutc
   }
 }
 
-export function getDesignImages(designId: number): DesignImageRow[] {
+export async function getDesignImages(designId: number): Promise<DesignImageRow[]> {
   return all<DesignImageRow>(
     `SELECT * FROM design_images WHERE design_id = ? AND is_active = 1 ORDER BY is_primary DESC, sort ASC, id ASC`,
     designId,
   );
 }
 
-export function getDesignImage(id: number): DesignImageRow | undefined {
+export async function getDesignImage(id: number): Promise<DesignImageRow | undefined> {
   return get<DesignImageRow>("SELECT * FROM design_images WHERE id = ?", id);
 }
 
 /** Primary image first, then the rest — used by product cards and galleries. */
-export function getDesignImagesForSlugs(slugs: string[]): Map<string, DesignImageRow[]> {
+export async function getDesignImagesForSlugs(slugs: string[]): Promise<Map<string, DesignImageRow[]>> {
   const out = new Map<string, DesignImageRow[]>();
   if (slugs.length === 0) return out;
 
   const unique = [...new Set(slugs)];
-  const rows = all<DesignImageRow & { slug: string }>(
+  const rows = await all<DesignImageRow & { slug: string }>(
     `SELECT di.*, d.slug AS slug
        FROM design_images di
        JOIN designs d ON d.id = di.design_id
@@ -307,11 +308,11 @@ export function getDesignImagesForSlugs(slugs: string[]): Map<string, DesignImag
 }
 
 /** First image per slug (queries return primary-first) — for product cards. */
-export function getPrimaryImageMap(
+export async function getPrimaryImageMap(
   slugs: string[],
-): Map<string, { src: string; alt: string }> {
+): Promise<Map<string, { src: string; alt: string }>> {
   const out = new Map<string, { src: string; alt: string }>();
-  for (const [slug, rows] of getDesignImagesForSlugs(slugs)) {
+  for (const [slug, rows] of await getDesignImagesForSlugs(slugs)) {
     const first = rows[0];
     if (!first) continue;
     out.set(slug, {
@@ -322,29 +323,28 @@ export function getPrimaryImageMap(
   return out;
 }
 
-export function deleteDesignImage(id: number): boolean {
-  const row = getDesignImage(id);
+export async function deleteDesignImage(id: number): Promise<boolean> {
+  const row = await getDesignImage(id);
   if (!row) return false;
 
-  run("DELETE FROM design_images WHERE id = ?", id);
+  await run("DELETE FROM design_images WHERE id = ?", id);
 
-  const remaining = getDesignImages(row.design_id);
+  const remaining = await getDesignImages(row.design_id);
   if (row.is_primary && remaining.length > 0) {
-    run("UPDATE design_images SET is_primary = 1 WHERE id = ?", remaining[0].id);
+    await run("UPDATE design_images SET is_primary = 1 WHERE id = ?", remaining[0].id);
   }
 
-  // Fire-and-forget: the row is already gone, an orphan object is harmless.
-  void deleteMedia(isDesignImagePath(row.path) ? row.path : null);
-  void deleteMedia(row.thumb_path && isDesignImagePath(row.thumb_path) ? row.thumb_path : null);
+  await deleteMedia(isDesignImagePath(row.path) ? row.path : null);
+  await deleteMedia(row.thumb_path && isDesignImagePath(row.thumb_path) ? row.thumb_path : null);
   return true;
 }
 
-export function setPrimaryDesignImage(id: number): boolean {
-  const row = getDesignImage(id);
+export async function setPrimaryDesignImage(id: number): Promise<boolean> {
+  const row = await getDesignImage(id);
   if (!row || !row.is_active) return false;
-  tx(() => {
-    run("UPDATE design_images SET is_primary = 0 WHERE design_id = ?", row.design_id);
-    run("UPDATE design_images SET is_primary = 1 WHERE id = ?", id);
+  await tx(async (tx) => {
+    await tx.run("UPDATE design_images SET is_primary = 0 WHERE design_id = ?", row.design_id);
+    await tx.run("UPDATE design_images SET is_primary = 1 WHERE id = ?", id);
   });
   return true;
 }
@@ -359,8 +359,8 @@ export type ImagePatch = {
   sort?: number;
 };
 
-export function updateDesignImage(id: number, patch: ImagePatch): boolean {
-  const row = getDesignImage(id);
+export async function updateDesignImage(id: number, patch: ImagePatch): Promise<boolean> {
+  const row = await getDesignImage(id);
   if (!row) return false;
 
   const sets: string[] = [];
@@ -396,16 +396,16 @@ export function updateDesignImage(id: number, patch: ImagePatch): boolean {
   }
 
   if (sets.length === 0) return true;
-  run(`UPDATE design_images SET ${sets.join(", ")} WHERE id = ?`, ...params, id);
+  await run(`UPDATE design_images SET ${sets.join(", ")} WHERE id = ?`, ...params, id);
   return true;
 }
 
 /** Move a gallery image one step earlier/later among its siblings. */
-export function moveDesignImage(id: number, direction: "up" | "down"): boolean {
-  const row = getDesignImage(id);
+export async function moveDesignImage(id: number, direction: "up" | "down"): Promise<boolean> {
+  const row = await getDesignImage(id);
   if (!row) return false;
 
-  const siblings = all<DesignImageRow>(
+  const siblings = await all<DesignImageRow>(
     `SELECT * FROM design_images WHERE design_id = ? AND is_active = 1 ORDER BY sort ASC, id ASC`,
     row.design_id,
   );
@@ -415,9 +415,9 @@ export function moveDesignImage(id: number, direction: "up" | "down"): boolean {
   const target = direction === "up" ? index - 1 : index + 1;
   if (target < 0 || target >= siblings.length) return false;
 
-  tx(() => {
-    run("UPDATE design_images SET sort = ? WHERE id = ?", target, siblings[index].id);
-    run("UPDATE design_images SET sort = ? WHERE id = ?", index, siblings[target].id);
+  await tx(async (tx) => {
+    await tx.run("UPDATE design_images SET sort = ? WHERE id = ?", target, siblings[index].id);
+    await tx.run("UPDATE design_images SET sort = ? WHERE id = ?", index, siblings[target].id);
   });
   return true;
 }

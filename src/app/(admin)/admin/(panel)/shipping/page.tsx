@@ -9,7 +9,7 @@ export default async function AdminShippingPage({ searchParams }: { searchParams
   await requireAdmin();
   const { saved } = await searchParams;
 
-  const wilayas = all<{
+  const wilayas = await all<{
     code: number;
     name_fr: string;
     name_ar: string;

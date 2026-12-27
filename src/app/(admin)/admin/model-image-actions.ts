@@ -38,14 +38,14 @@ function back(modelId: number, error?: string, extra?: Record<string, string | n
   redirect(`/admin/catalog/${modelId}?${params.toString()}`);
 }
 
-function modelRow(modelId: number) {
+async function modelRow(modelId: number) {
   return get<{ id: number; slug: string }>("SELECT id, slug FROM laptop_models WHERE id = ?", modelId);
 }
 
 export async function uploadModelImagesAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const modelId = Number(formData.get("modelId"));
-  const model = modelRow(modelId);
+  const model = await modelRow(modelId);
   if (!model) redirect("/admin/catalog?error=notfound");
 
   const kind = asKind(str(formData, "kind", 20)) ?? "photo";
@@ -88,7 +88,7 @@ export async function uploadModelImagesAction(formData: FormData) {
 
   if (stored === 0) back(modelId, [...errors][0] ?? "files");
 
-  audit(user, "model.images.upload", "model", model.slug, `${stored} image(s) · ${kind}/${angle}`);
+  await audit(user, "model.images.upload", "model", model.slug, `${stored} image(s) · ${kind}/${angle}`);
   const params = new URLSearchParams({ id: String(modelId), saved: String(stored) });
   if (errors.size > 0) params.set("partial", [...errors][0] as string);
   redirect(`/admin/catalog/${modelId}?${params.toString()}`);
@@ -98,11 +98,11 @@ export async function deleteModelImageAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const imageId = Number(formData.get("imageId"));
   const modelId = Number(formData.get("modelId"));
-  const model = modelRow(modelId);
+  const model = await modelRow(modelId);
   if (!model) redirect("/admin/catalog?error=notfound");
 
-  if (!deleteModelImage(imageId)) back(modelId, "notfound");
-  audit(user, "model.image.delete", "model", model.slug, `image #${imageId}`);
+  if (!(await deleteModelImage(imageId))) back(modelId, "notfound");
+  await audit(user, "model.image.delete", "model", model.slug, `image #${imageId}`);
   back(modelId, undefined, { deleted_image: imageId });
 }
 
@@ -110,11 +110,11 @@ export async function setPrimaryModelImageAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const imageId = Number(formData.get("imageId"));
   const modelId = Number(formData.get("modelId"));
-  const model = modelRow(modelId);
+  const model = await modelRow(modelId);
   if (!model) redirect("/admin/catalog?error=notfound");
 
-  if (!setPrimaryModelImage(imageId)) back(modelId, "notfound");
-  audit(user, "model.image.primary", "model", model.slug, `image #${imageId}`);
+  if (!(await setPrimaryModelImage(imageId))) back(modelId, "notfound");
+  await audit(user, "model.image.primary", "model", model.slug, `image #${imageId}`);
   back(modelId, undefined, { saved_image: imageId });
 }
 
@@ -123,11 +123,11 @@ export async function moveModelImageAction(formData: FormData) {
   const imageId = Number(formData.get("imageId"));
   const modelId = Number(formData.get("modelId"));
   const direction = str(formData, "direction", 4) === "up" ? "up" : "down";
-  const model = modelRow(modelId);
+  const model = await modelRow(modelId);
   if (!model) redirect("/admin/catalog?error=notfound");
 
-  if (!moveModelImage(imageId, direction)) back(modelId);
-  audit(user, "model.image.move", "model", model.slug, `image #${imageId} ${direction}`);
+  if (!(await moveModelImage(imageId, direction))) back(modelId);
+  await audit(user, "model.image.move", "model", model.slug, `image #${imageId} ${direction}`);
   back(modelId, undefined, { saved_image: imageId });
 }
 
@@ -135,7 +135,7 @@ export async function updateModelImageAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const imageId = Number(formData.get("imageId"));
   const modelId = Number(formData.get("modelId"));
-  const model = modelRow(modelId);
+  const model = await modelRow(modelId);
   if (!model) redirect("/admin/catalog?error=notfound");
 
   const kind = asKind(str(formData, "kind", 20));
@@ -145,7 +145,7 @@ export async function updateModelImageAction(formData: FormData) {
   if (angle) patch.angle = angle;
   patch.alt = str(formData, "alt", 160);
 
-  if (!updateModelImage(imageId, patch)) back(modelId, "notfound");
-  audit(user, "model.image.update", "model", model.slug, `image #${imageId}`);
+  if (!(await updateModelImage(imageId, patch))) back(modelId, "notfound");
+  await audit(user, "model.image.update", "model", model.slug, `image #${imageId}`);
   back(modelId, undefined, { saved_image: imageId });
 }

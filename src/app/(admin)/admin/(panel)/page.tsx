@@ -14,14 +14,14 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
   const user = await requireAdmin();
   const { error } = await searchParams;
 
-  const newOrders = get<{ c: number }>("SELECT COUNT(*) AS c FROM orders WHERE status IN ('received','awaiting_confirmation')")?.c ?? 0;
-  const today = get<{ c: number }>("SELECT COUNT(*) AS c FROM orders WHERE date(created_at) = date('now')")?.c ?? 0;
-  const paid = get<{ s: number }>("SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE status = 'paid'")?.s ?? 0;
-  const pendingPay = get<{ c: number }>("SELECT COUNT(*) AS c FROM payments WHERE status = 'awaiting_verification'")?.c ?? 0;
-  const totalOrders = get<{ c: number }>("SELECT COUNT(*) AS c FROM orders")?.c ?? 0;
-  const production = get<{ c: number }>("SELECT COUNT(*) AS c FROM print_jobs WHERE status NOT IN ('done','failed')")?.c ?? 0;
+  const newOrders = (await get<{ c: number }>("SELECT COUNT(*) AS c FROM orders WHERE status IN ('received','awaiting_confirmation')"))?.c ?? 0;
+  const today = (await get<{ c: number }>("SELECT COUNT(*) AS c FROM orders WHERE date(created_at) = CURRENT_DATE"))?.c ?? 0;
+  const paid = (await get<{ s: number }>("SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE status = 'paid'"))?.s ?? 0;
+  const pendingPay = (await get<{ c: number }>("SELECT COUNT(*) AS c FROM payments WHERE status = 'awaiting_verification'"))?.c ?? 0;
+  const totalOrders = (await get<{ c: number }>("SELECT COUNT(*) AS c FROM orders"))?.c ?? 0;
+  const production = (await get<{ c: number }>("SELECT COUNT(*) AS c FROM print_jobs WHERE status NOT IN ('done','failed')"))?.c ?? 0;
 
-  const recent = all<{
+  const recent = await all<{
     id: number;
     reference: string;
     customer_name: string;
@@ -35,12 +35,12 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
      FROM orders o LEFT JOIN wilayas w ON w.code = o.wilaya_code ORDER BY o.id DESC LIMIT 8`,
   );
 
-  const pendingPayments = all<{ id: number; reference: string; method: string; amount: number; order_id: number }>(
+  const pendingPayments = await all<{ id: number; reference: string; method: string; amount: number; order_id: number }>(
     `SELECT p.id, o.reference, p.method, p.amount, p.order_id FROM payments p JOIN orders o ON o.id = p.order_id
      WHERE p.status = 'awaiting_verification' ORDER BY p.id DESC LIMIT 5`,
   );
 
-  const queue = all<{ id: number; status: string; design_title: string; reference: string }>(
+  const queue = await all<{ id: number; status: string; design_title: string; reference: string }>(
     `SELECT pj.id, pj.status, oi.design_title, o.reference FROM print_jobs pj
      JOIN order_items oi ON oi.id = pj.order_item_id JOIN orders o ON o.id = oi.order_id
      WHERE pj.status NOT IN ('done','failed') ORDER BY pj.id DESC LIMIT 5`,

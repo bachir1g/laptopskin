@@ -9,20 +9,20 @@ export const ADMIN_ROLES = ["owner", "admin", "operator"] as const;
 export async function requireAdmin(roles: string[] = [...ADMIN_ROLES]): Promise<AdminUser> {
   const session = await getAdminSession();
   if (!session || session.kind !== "admin") redirect("/admin/login");
-  const user = get<AdminUser>("SELECT id, username, role FROM admin_users WHERE id = ?", session.id);
+  const user = await get<AdminUser>("SELECT id, username, role FROM admin_users WHERE id = ?", session.id);
   if (!user) redirect("/admin/login");
   if (!roles.includes(user.role)) redirect("/admin?error=forbidden");
   return user;
 }
 
-export function audit(
+export async function audit(
   user: AdminUser,
   action: string,
   entity?: string,
   entityId?: string | number,
   details?: string,
-): void {
-  run(
+): Promise<void> {
+  await run(
     "INSERT INTO admin_audit (admin_id, admin_name, action, entity, entity_id, details) VALUES (?, ?, ?, ?, ?, ?)",
     user.id,
     user.username,

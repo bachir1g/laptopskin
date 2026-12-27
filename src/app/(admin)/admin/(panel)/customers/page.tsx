@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminCustomersPage() {
   await requireAdmin();
 
-  const customers = all<{
+  const customers = await all<{
     phone: string;
     name: string;
     orders: number;
@@ -18,12 +18,12 @@ export default async function AdminCustomersPage() {
     last: string;
     wilaya: string | null;
   }>(
-    `SELECT o.phone, MAX(o.customer_name) AS name, COUNT(*) AS orders, SUM(o.total) AS total, MAX(o.created_at) AS last, w.name_fr AS wilaya
+    `SELECT o.phone, MAX(o.customer_name) AS name, COUNT(*) AS orders, SUM(o.total) AS total, MAX(o.created_at) AS last, MAX(w.name_fr) AS wilaya
      FROM orders o LEFT JOIN wilayas w ON w.code = o.wilaya_code
      GROUP BY o.phone ORDER BY last DESC LIMIT 200`,
   );
 
-  const accounts = all<{ id: number; name: string; phone: string; created_at: string }>(
+  const accounts = await all<{ id: number; name: string; phone: string; created_at: string }>(
     "SELECT id, name, phone, created_at FROM accounts ORDER BY id DESC LIMIT 50",
   );
 

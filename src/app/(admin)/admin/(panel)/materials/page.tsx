@@ -9,7 +9,7 @@ export default async function AdminMaterialsPage({ searchParams }: { searchParam
   await requireAdmin();
   const { saved, error } = await searchParams;
 
-  const materials = all<{ id: number; slug: string; name_fr: string; name_ar: string; name_en: string; finish: string; price_delta: number; is_active: number }>(
+  const materials = await all<{ id: number; slug: string; name_fr: string; name_ar: string; name_en: string; finish: string; price_delta: number; is_active: number }>(
     "SELECT * FROM materials ORDER BY sort",
   );
 

@@ -15,13 +15,14 @@ export async function POST(req: NextRequest) {
   const phone = normalizeAlgerianPhone(String(body?.phone ?? ""));
   if (!reference || !phone) return jsonError(400, "invalid_request");
 
-  const order = getOrderByReference(reference);
+  const order = await getOrderByReference(reference);
   if (!order || order.phone !== phone) {
     return NextResponse.json({ ok: false, error: "not_found" }, { status: 404 });
   }
 
-  const items = getOrderItems(order.id).map((i) => ({ title: i.design_title, quantity: i.quantity, model: i.model_label }));
-  const events = getOrderEvents(order.id).map((e) => ({ status: e.status, note: e.note, createdAt: e.created_at }));
+  const [rawItems, rawEvents] = await Promise.all([getOrderItems(order.id), getOrderEvents(order.id)]);
+  const items = rawItems.map((i) => ({ title: i.design_title, quantity: i.quantity, model: i.model_label }));
+  const events = rawEvents.map((e) => ({ status: e.status, note: e.note, createdAt: e.created_at }));
 
   return NextResponse.json({
     ok: true,

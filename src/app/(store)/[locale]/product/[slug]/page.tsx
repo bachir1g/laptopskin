@@ -29,7 +29,7 @@ import { Info, Shield, Star, Truck, Clock, CircleCheck, Scissors } from "@/compo
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string }> }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const design = getDesignBySlug(slug);
+  const design = await getDesignBySlug(slug);
   if (!design) return {};
   const loc: Locale = isLocale(locale) ? locale : "ar";
   const title = localTitle(design, loc);
@@ -53,55 +53,61 @@ export default async function ProductPage({
   const { model: initialModelSlug } = await searchParams;
   const dict = getDictionary(locale);
   const L = (p: string) => `/${locale}${p}`;
-  const design = getDesignBySlug(slug);
+  const design = await getDesignBySlug(slug);
   if (!design) notFound();
 
   const title = localTitle(design, locale);
-  const materials = getMaterials();
-  const coveragePrices = getCoveragePrices();
-  const finder = getFinderData();
-  const quickModels = getQuickModels();
-  const related = getProducts({ category: design.category, limit: 5 }).filter((p) => p.slug !== design.slug).slice(0, 4);
-  const relatedImages = getPrimaryImageMap(related.map((p) => p.slug));
-  const reviews = getApprovedReviewsForProduct(design.productId);
-  const galleryImages = buildGalleryImages(getDesignImages(design.designId), dict, locale);
+  const [materials, coveragePrices, finder, quickModels, relatedRaw, reviews, designImages] = await Promise.all([
+    getMaterials(),
+    getCoveragePrices(),
+    getFinderData(),
+    getQuickModels(),
+    getProducts({ category: design.category, limit: 5 }),
+    getApprovedReviewsForProduct(design.productId),
+    getDesignImages(design.designId),
+  ]);
+  const related = relatedRaw.filter((p) => p.slug !== design.slug).slice(0, 4);
+  const relatedImages = await getPrimaryImageMap(related.map((p) => p.slug));
+  const galleryImages = buildGalleryImages(designImages, dict, locale);
 
-  const panelModels: PanelModel[] = finder.flatMap((b) =>
-    b.models
-      .filter((m) => m.templateId && m.coverages > 0)
-      .map((m) => {
-        const t = getTemplateForModel(m.id);
-        return {
-          id: m.id,
-          slug: m.slug,
-          name: m.name,
-          brand: b.name,
-          status: m.status,
-          template: t
-            ? {
-                id: t.id,
-                version: t.version,
-                status: t.status,
-                source: t.source,
-                coverages: t.coverages.map((c) => ({
-                  coverage: c.coverage,
-                  is_available: c.isAvailable ? 1 : 0,
-                  artwork_width_mm: c.artworkWidthMm,
-                  artwork_height_mm: c.artworkHeightMm,
-                  bleed_mm: c.bleedMm,
-                  safe_margin_mm: c.safeMarginMm,
-                  tolerance_mm: c.toleranceMm,
-                })),
-              }
-            : null,
-        };
-      }),
+  const panelModels: PanelModel[] = await Promise.all(
+    finder.flatMap((b) =>
+      b.models
+        .filter((m) => m.templateId && m.coverages > 0)
+        .map(async (m) => {
+          const t = await getTemplateForModel(m.id);
+          return {
+            id: m.id,
+            slug: m.slug,
+            name: m.name,
+            brand: b.name,
+            status: m.status,
+            template: t
+              ? {
+                  id: t.id,
+                  version: t.version,
+                  status: t.status,
+                  source: t.source,
+                  coverages: t.coverages.map((c) => ({
+                    coverage: c.coverage,
+                    is_available: c.isAvailable ? 1 : 0,
+                    artwork_width_mm: c.artworkWidthMm,
+                    artwork_height_mm: c.artworkHeightMm,
+                    bleed_mm: c.bleedMm,
+                    safe_margin_mm: c.safeMarginMm,
+                    tolerance_mm: c.toleranceMm,
+                  })),
+                }
+              : null,
+          };
+        }),
+    ),
   );
 
   const availableCoverages = [...new Set(panelModels.flatMap((m) => m.template?.coverages.filter((c) => c.is_available && c.artwork_width_mm).map((c) => c.coverage) ?? []))];
   const anyProvisional = panelModels.some((m) => m.template?.status === "provisional");
 
-  const modelGalleries = getModelGalleryMap(panelModels.map((m) => m.id));
+  const modelGalleries = await getModelGalleryMap(panelModels.map((m) => m.id));
   for (const m of panelModels) {
     m.images = modelGalleries.get(m.id) ?? [];
   }

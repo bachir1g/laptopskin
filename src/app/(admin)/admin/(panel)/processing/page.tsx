@@ -36,7 +36,7 @@ export default async function AdminProcessingPage({
   await requireAdmin();
   const { saved, error } = await searchParams;
 
-  const orders = all<OrderRow>(
+  const orders = await all<OrderRow>(
     `SELECT o.id, o.reference, o.customer_name, o.total, o.status, o.payment_status, o.payment_method, o.created_at,
         (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id) AS items
       FROM orders o
@@ -45,7 +45,7 @@ export default async function AdminProcessingPage({
       LIMIT 300`,
   );
 
-  const awaiting = all<{
+  const awaiting = await all<{
     id: number;
     method: string;
     amount: number;
@@ -64,7 +64,7 @@ export default async function AdminProcessingPage({
       LIMIT 8`,
   );
 
-  const jobs = all<{
+  const jobs = await all<{
     id: number;
     status: string;
     qc_status: string | null;

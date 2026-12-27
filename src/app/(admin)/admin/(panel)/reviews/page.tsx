@@ -11,7 +11,7 @@ export default async function AdminReviewsPage({ searchParams }: { searchParams:
   await requireAdmin();
   const { saved } = await searchParams;
 
-  const reviews = all<{
+  const reviews = await all<{
     id: number;
     author: string;
     rating: number;

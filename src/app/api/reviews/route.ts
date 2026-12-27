@@ -17,10 +17,10 @@ export async function POST(req: NextRequest) {
   const rating = Number(body.rating);
   const text = String(body.body ?? "").trim().slice(0, 600);
 
-  if (!Number.isInteger(productId) || !get("SELECT id FROM products WHERE id = ?", productId)) return jsonError(400, "invalid_product");
+  if (!Number.isInteger(productId) || !(await get("SELECT id FROM products WHERE id = ?", productId))) return jsonError(400, "invalid_product");
   if (author.length < 2) return jsonError(400, "invalid_name", "author");
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) return jsonError(400, "invalid_rating", "rating");
 
-  run("INSERT INTO reviews (product_id, author, rating, body, status) VALUES (?, ?, ?, ?, 'pending')", productId, author, rating, text || null);
+  await run("INSERT INTO reviews (product_id, author, rating, body, status) VALUES (?, ?, ?, ?, 'pending')", productId, author, rating, text || null);
   return NextResponse.json({ ok: true });
 }

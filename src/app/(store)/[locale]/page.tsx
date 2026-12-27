@@ -69,14 +69,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const dict = getDictionary(locale);
   const L = (p: string) => `/${locale}${p}`;
 
-  const stats = getStoreStats();
-  const finder = getFinderData();
-  const materials = getMaterials();
-  const categoryShowcase = getCategoryShowcase();
-  const reviews = getApprovedReviews(3);
-  const popular = getProducts({ limit: 4, sort: "popular" });
-  const newest = getProducts({ limit: 4, sort: "newest" });
-  const featuredRaw = getProducts({ limit: 8, featured: true });
+  const [stats, finder, materials, categoryShowcase, reviews, popular, newest, featuredRaw] = await Promise.all([
+    getStoreStats(),
+    getFinderData(),
+    getMaterials(),
+    getCategoryShowcase(),
+    getApprovedReviews(3),
+    getProducts({ limit: 4, sort: "popular" }),
+    getProducts({ limit: 4, sort: "newest" }),
+    getProducts({ limit: 8, featured: true }),
+  ]);
   const featured = featuredRaw.length >= 4 ? featuredRaw : popular;
   const hero = popular[0] ?? newest[0];
 
@@ -87,7 +89,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   if (!defaultMaterial) notFound();
 
   const cardSlugs = [...new Set([...featured, ...popular, ...newest].map((p) => p.slug))];
-  const cardImages = getPrimaryImageMap(cardSlugs);
+  const cardImages = await getPrimaryImageMap(cardSlugs);
 
   const toCard = (p: ProductListItem): ProductCardData => ({
     productId: p.id,

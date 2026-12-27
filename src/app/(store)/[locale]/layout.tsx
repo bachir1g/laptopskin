@@ -43,18 +43,23 @@ export default async function StoreLayout({
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;
   const dict = getDictionary(locale);
-  const settings = getSettings();
-
-  const brandRows = all<{ id: number; slug: string; name: string; accent: string | null; models: number }>(
-    `SELECT b.id, b.slug, b.name, b.accent, COUNT(m.id) AS models
-     FROM brands b
-     LEFT JOIN laptop_models m ON m.brand_id = b.id AND m.is_active = 1
-     WHERE b.is_active = 1
-     GROUP BY b.id ORDER BY b.sort`,
-  );
-  const seriesRows = all<{ brand_id: number; name: string }>(
-    "SELECT brand_id, name FROM laptop_series ORDER BY sort",
-  );
+  const [settings, brandRows, seriesRows, announcementRows, categoryRows] = await Promise.all([
+    getSettings(),
+    all<{ id: number; slug: string; name: string; accent: string | null; models: number }>(
+      `SELECT b.id, b.slug, b.name, b.accent, COUNT(m.id) AS models
+       FROM brands b
+       LEFT JOIN laptop_models m ON m.brand_id = b.id AND m.is_active = 1
+       WHERE b.is_active = 1
+       GROUP BY b.id ORDER BY b.sort`,
+    ),
+    all<{ brand_id: number; name: string }>("SELECT brand_id, name FROM laptop_series ORDER BY sort"),
+    all<{ message_fr: string; message_ar: string; message_en: string | null }>(
+      "SELECT message_fr, message_ar, message_en FROM announcements WHERE is_active = 1 ORDER BY sort",
+    ),
+    all<{ category: string; count: number }>(
+      "SELECT category, COUNT(*) AS count FROM designs WHERE is_active = 1 GROUP BY category ORDER BY category",
+    ),
+  ]);
   const brands = brandRows.map((b) => ({
     slug: b.slug,
     name: b.name,
@@ -63,16 +68,10 @@ export default async function StoreLayout({
     series: seriesRows.filter((s) => s.brand_id === b.id).map((s) => s.name),
   }));
 
-  const announcementRows = all<{ message_fr: string; message_ar: string; message_en: string | null }>(
-    "SELECT message_fr, message_ar, message_en FROM announcements WHERE is_active = 1 ORDER BY sort",
-  );
   const announcements = announcementRows.map((a) =>
     locale === "ar" ? a.message_ar : locale === "fr" ? a.message_fr : (a.message_en || a.message_fr),
   );
 
-  const categoryRows = all<{ category: string; count: number }>(
-    "SELECT category, COUNT(*) AS count FROM designs WHERE is_active = 1 GROUP BY category ORDER BY category",
-  );
   const catLabels = dict.categories as Record<string, string>;
   const categories = categoryRows.map((c) => ({
     key: c.category,

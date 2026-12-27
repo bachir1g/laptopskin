@@ -45,7 +45,7 @@ function back(designId: number, error?: string, extra?: Record<string, string | 
   redirect(`/admin/designs/${designId}?${params.toString()}`);
 }
 
-function designRow(designId: number) {
+async function designRow(designId: number) {
   return get<{ id: number; slug: string; is_active: number }>(
     "SELECT id, slug, is_active FROM designs WHERE id = ?",
     designId,
@@ -59,7 +59,7 @@ function designRow(designId: number) {
 export async function uploadDesignImagesAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const designId = Number(formData.get("designId"));
-  const design = designRow(designId);
+  const design = await designRow(designId);
   if (!design) redirect("/admin/designs?error=notfound");
 
   const kind = asKind(str(formData, "kind", 20)) ?? "mockup";
@@ -110,7 +110,7 @@ export async function uploadDesignImagesAction(formData: FormData) {
     back(designId, [...errors][0] ?? "files");
   }
 
-  audit(
+  await audit(
     user,
     "design.images.upload",
     "design",
@@ -128,7 +128,7 @@ export async function updateDesignImageAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const imageId = Number(formData.get("imageId"));
   const designId = Number(formData.get("designId"));
-  const design = designRow(designId);
+  const design = await designRow(designId);
   if (!design) redirect("/admin/designs?error=notfound");
 
   const patch: Parameters<typeof updateDesignImage>[1] = {};
@@ -143,8 +143,8 @@ export async function updateDesignImageAction(formData: FormData) {
   const sort = num(formData, "sort");
   if (sort != null) patch.sort = sort;
 
-  if (!updateDesignImage(imageId, patch)) back(designId, "notfound");
-  audit(user, "design.image.update", "design", design.slug, `image #${imageId}`);
+  if (!(await updateDesignImage(imageId, patch))) back(designId, "notfound");
+  await audit(user, "design.image.update", "design", design.slug, `image #${imageId}`);
   back(designId, undefined, { saved_image: imageId });
 }
 
@@ -152,11 +152,11 @@ export async function deleteDesignImageAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const imageId = Number(formData.get("imageId"));
   const designId = Number(formData.get("designId"));
-  const design = designRow(designId);
+  const design = await designRow(designId);
   if (!design) redirect("/admin/designs?error=notfound");
 
-  if (!deleteDesignImage(imageId)) back(designId, "notfound");
-  audit(user, "design.image.delete", "design", design.slug, `image #${imageId}`);
+  if (!(await deleteDesignImage(imageId))) back(designId, "notfound");
+  await audit(user, "design.image.delete", "design", design.slug, `image #${imageId}`);
   back(designId, undefined, { deleted_image: imageId });
 }
 
@@ -164,11 +164,11 @@ export async function setPrimaryDesignImageAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const imageId = Number(formData.get("imageId"));
   const designId = Number(formData.get("designId"));
-  const design = designRow(designId);
+  const design = await designRow(designId);
   if (!design) redirect("/admin/designs?error=notfound");
 
-  if (!setPrimaryDesignImage(imageId)) back(designId, "notfound");
-  audit(user, "design.image.primary", "design", design.slug, `image #${imageId}`);
+  if (!(await setPrimaryDesignImage(imageId))) back(designId, "notfound");
+  await audit(user, "design.image.primary", "design", design.slug, `image #${imageId}`);
   back(designId, undefined, { saved_image: imageId });
 }
 
@@ -177,11 +177,11 @@ export async function moveDesignImageAction(formData: FormData) {
   const imageId = Number(formData.get("imageId"));
   const designId = Number(formData.get("designId"));
   const direction = str(formData, "direction", 4) === "up" ? "up" : "down";
-  const design = designRow(designId);
+  const design = await designRow(designId);
   if (!design) redirect("/admin/designs?error=notfound");
 
-  if (!moveDesignImage(imageId, direction)) back(designId);
-  audit(user, "design.image.move", "design", design.slug, `image #${imageId} ${direction}`);
+  if (!(await moveDesignImage(imageId, direction))) back(designId);
+  await audit(user, "design.image.move", "design", design.slug, `image #${imageId} ${direction}`);
   back(designId, undefined, { saved_image: imageId });
 }
 
@@ -192,7 +192,7 @@ export async function moveDesignImageAction(formData: FormData) {
 export async function saveDesignDetailsAction(formData: FormData) {
   const user = await requireAdmin(["owner", "admin"]);
   const designId = Number(formData.get("designId"));
-  const design = designRow(designId);
+  const design = await designRow(designId);
   if (!design) redirect("/admin/designs?error=notfound");
 
   const titleFr = str(formData, "titleFr", 80);
@@ -206,17 +206,17 @@ export async function saveDesignDetailsAction(formData: FormData) {
   if (basePrice == null || basePrice < 0) back(designId, "price");
   if (compareAt != null && compareAt <= basePrice) back(designId, "compare");
 
-  const productId = get<{ id: number }>(
+  const productId = (await get<{ id: number }>(
     "SELECT id FROM products WHERE design_id = ?",
     designId,
-  )?.id;
+  ))?.id;
   if (!productId) back(designId, "notfound");
 
-  run(
+  await run(
     `UPDATE designs
         SET title_fr = ?, title_ar = ?, title_en = ?, category = ?,
             description_fr = ?, description_ar = ?, description_en = ?,
-            artist = ?, license_note = ?, updated_at = datetime('now')
+            artist = ?, license_note = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?`,
     titleFr,
     titleAr,
@@ -230,7 +230,7 @@ export async function saveDesignDetailsAction(formData: FormData) {
     designId,
   );
 
-  run(
+  await run(
     `UPDATE products
         SET base_price = ?, compare_at_price = ?, badge = ?, is_featured = ?, is_active = ?
       WHERE id = ?`,
@@ -241,12 +241,12 @@ export async function saveDesignDetailsAction(formData: FormData) {
     formData.get("active") ? 1 : 0,
     productId,
   );
-  run(
+  await run(
     "UPDATE designs SET is_active = ? WHERE id = ?",
     formData.get("active") ? 1 : 0,
     designId,
   );
 
-  audit(user, "design.save", "design", design.slug, `${category} · ${basePrice}`);
+  await audit(user, "design.save", "design", design.slug, `${category} · ${basePrice}`);
   back(designId, undefined, { saved: "1" });
 }

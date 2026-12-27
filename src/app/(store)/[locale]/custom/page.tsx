@@ -24,39 +24,40 @@ export default async function CustomPage({
   const locale: Locale = raw;
   const { model: initialModelSlug } = await searchParams;
   const dict = getDictionary(locale);
-  const finder = getFinderData();
-  const materials = getMaterials();
+  const [finder, materials, coveragePrices] = await Promise.all([getFinderData(), getMaterials(), getCoveragePrices()]);
 
-  const models: EditorModel[] = finder.flatMap((b) =>
-    b.models
-      .filter((m) => m.templateId && m.coverages > 0)
-      .map((m) => {
-        const t = getTemplateForModel(m.id);
-        return {
-          id: m.id,
-          slug: m.slug,
-          name: m.name,
-          brand: b.name,
-          status: m.status,
-          template: t
-            ? {
-                id: t.id,
-                version: t.version,
-                status: t.status,
-                source: t.source,
-                coverages: t.coverages.map((c) => ({
-                  coverage: c.coverage,
-                  is_available: c.isAvailable ? 1 : 0,
-                  artwork_width_mm: c.artworkWidthMm,
-                  artwork_height_mm: c.artworkHeightMm,
-                  bleed_mm: c.bleedMm,
-                  safe_margin_mm: c.safeMarginMm,
-                  tolerance_mm: c.toleranceMm,
-                })),
-              }
-            : null,
-        };
-      }),
+  const models: EditorModel[] = await Promise.all(
+    finder.flatMap((b) =>
+      b.models
+        .filter((m) => m.templateId && m.coverages > 0)
+        .map(async (m) => {
+          const t = await getTemplateForModel(m.id);
+          return {
+            id: m.id,
+            slug: m.slug,
+            name: m.name,
+            brand: b.name,
+            status: m.status,
+            template: t
+              ? {
+                  id: t.id,
+                  version: t.version,
+                  status: t.status,
+                  source: t.source,
+                  coverages: t.coverages.map((c) => ({
+                    coverage: c.coverage,
+                    is_available: c.isAvailable ? 1 : 0,
+                    artwork_width_mm: c.artworkWidthMm,
+                    artwork_height_mm: c.artworkHeightMm,
+                    bleed_mm: c.bleedMm,
+                    safe_margin_mm: c.safeMarginMm,
+                    tolerance_mm: c.toleranceMm,
+                  })),
+                }
+              : null,
+          };
+        }),
+    ),
   );
 
   return (
@@ -68,7 +69,7 @@ export default async function CustomPage({
         dict={dict}
         models={models}
         materials={materials.map((m) => ({ id: m.id, name: materialName(m, locale), delta: m.priceDelta, finish: m.finish }))}
-        coveragePrices={getCoveragePrices()}
+        coveragePrices={coveragePrices}
         initialModelSlug={initialModelSlug}
       />
     </div>

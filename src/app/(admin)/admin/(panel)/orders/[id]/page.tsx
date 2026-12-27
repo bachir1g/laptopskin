@@ -50,7 +50,7 @@ export default async function AdminOrderDetail({
   const orderId = Number(id);
   if (!Number.isInteger(orderId)) notFound();
 
-  const order = get<{
+  const order = await get<{
     id: number;
     reference: string;
     access_token: string;
@@ -82,7 +82,7 @@ export default async function AdminOrderDetail({
   );
   if (!order) notFound();
 
-  const items = all<{
+  const items = await all<{
     id: number;
     design_title: string;
     design_svg: string | null;
@@ -98,12 +98,12 @@ export default async function AdminOrderDetail({
     template_id: number | null;
   }>("SELECT * FROM order_items WHERE order_id = ? ORDER BY id", orderId);
 
-  const events = all<{ id: number; status: string; note: string | null; actor: string | null; created_at: string }>(
+  const events = await all<{ id: number; status: string; note: string | null; actor: string | null; created_at: string }>(
     "SELECT * FROM order_events WHERE order_id = ? ORDER BY id",
     orderId,
   );
 
-  const payments = all<{
+  const payments = await all<{
     id: number;
     method: string;
     amount: number;
@@ -116,7 +116,7 @@ export default async function AdminOrderDetail({
     created_at: string;
   }>("SELECT * FROM payments WHERE order_id = ? ORDER BY id", orderId);
 
-  const jobs = all<{ id: number; status: string; qc_status: string | null; qc_note: string | null; design_title: string; coverage: string }>(
+  const jobs = await all<{ id: number; status: string; qc_status: string | null; qc_note: string | null; design_title: string; coverage: string }>(
     `SELECT pj.id, pj.status, pj.qc_status, pj.qc_note, oi.design_title, oi.coverage
      FROM print_jobs pj JOIN order_items oi ON oi.id = pj.order_item_id WHERE oi.order_id = ? ORDER BY pj.id`,
     orderId,

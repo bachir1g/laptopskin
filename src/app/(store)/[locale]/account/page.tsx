@@ -81,7 +81,7 @@ export default async function AccountPage({
     );
   }
 
-  const account = get<{ id: number; name: string; phone: string; email: string | null }>(
+  const account = await get<{ id: number; name: string; phone: string; email: string | null }>(
     "SELECT id, name, phone, email FROM accounts WHERE id = ?",
     session.id,
   );
@@ -92,7 +92,7 @@ export default async function AccountPage({
       </div>
     );
   }
-  const orders = all<{ reference: string; status: string; total: number; created_at: string; items: number }>(
+  const orders = await all<{ reference: string; status: string; total: number; created_at: string; items: number }>(
     `SELECT o.reference, o.status, o.total, o.created_at,
        (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id) AS items
      FROM orders o WHERE o.phone = ? OR o.account_id = ? ORDER BY o.id DESC`,

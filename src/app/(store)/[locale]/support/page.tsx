@@ -24,8 +24,10 @@ export default async function SupportPage({
   const locale: Locale = raw;
   const dict = getDictionary(locale);
   const { type, brand, model } = await searchParams;
-  const brands = all<{ slug: string; name: string }>("SELECT slug, name FROM brands WHERE is_active = 1 ORDER BY sort");
-  const settings = getSettings();
+  const [brands, settings] = await Promise.all([
+    all<{ slug: string; name: string }>("SELECT slug, name FROM brands WHERE is_active = 1 ORDER BY sort"),
+    getSettings(),
+  ]);
 
   return (
     <div className="container-page py-10 md:py-14">

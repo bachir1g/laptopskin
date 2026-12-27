@@ -49,14 +49,14 @@ export default async function AdminTemplatePage({
   const modelId = Number(id);
   if (!Number.isInteger(modelId)) notFound();
 
-  const model = get<{ id: number; slug: string; name: string; brand: string; series_name: string | null; status: string; product_number: string | null }>(
+  const model = await get<{ id: number; slug: string; name: string; brand: string; series_name: string | null; status: string; product_number: string | null }>(
     `SELECT m.id, m.slug, m.name, b.name AS brand, s.name AS series_name, m.verification_status AS status, m.product_number
      FROM laptop_models m JOIN brands b ON b.id = m.brand_id LEFT JOIN laptop_series s ON s.id = m.series_id WHERE m.id = ?`,
     modelId,
   );
   if (!model) notFound();
 
-  const template = get<{
+  const template = await get<{
     id: number;
     name: string;
     version: string;
@@ -72,7 +72,7 @@ export default async function AdminTemplatePage({
   }>("SELECT * FROM device_templates WHERE model_id = ? ORDER BY id DESC LIMIT 1", modelId);
 
   const coverageRows = template
-    ? all<{ coverage: string; is_available: number; artwork_width_mm: number | null; artwork_height_mm: number | null }>(
+    ? await all<{ coverage: string; is_available: number; artwork_width_mm: number | null; artwork_height_mm: number | null }>(
         "SELECT coverage, is_available, artwork_width_mm, artwork_height_mm FROM template_coverages WHERE template_id = ?",
         template.id,
       )
@@ -185,8 +185,8 @@ const MODEL_ANGLE_LABELS: Record<string, string> = {
   closeup: "Gros plan",
 };
 
-function ModelGalleryCard({ modelId, modelSlug }: { modelId: number; modelSlug: string }) {
-  const images = getModelImages(modelId);
+async function ModelGalleryCard({ modelId, modelSlug }: { modelId: number; modelSlug: string }) {
+  const images = await getModelImages(modelId);
   const input = "h-8 rounded-lg border border-ink/15 bg-white px-2 text-[11px]";
 
   return (

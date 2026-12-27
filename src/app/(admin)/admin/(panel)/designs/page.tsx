@@ -14,7 +14,7 @@ export default async function AdminDesignsPage({ searchParams }: { searchParams:
   await requireAdmin();
   const { saved, error } = await searchParams;
 
-  const rows = all<{
+  const rows = await all<{
     product_id: number;
     design_id: number;
     slug: string;

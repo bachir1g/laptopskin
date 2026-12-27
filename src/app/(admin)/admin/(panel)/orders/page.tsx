@@ -33,7 +33,7 @@ export default async function AdminOrdersPage({
   const { status, error } = await searchParams;
   const activeStatus = status && (STATUSES as readonly string[]).includes(status) ? status : undefined;
 
-  const rows = all<{
+  const rows = await all<{
     id: number;
     reference: string;
     customer_name: string;

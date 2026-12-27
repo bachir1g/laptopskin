@@ -12,7 +12,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
   await requireAdmin();
   const { saved, error } = await searchParams;
 
-  const awaiting = all<{
+  const awaiting = await all<{
     id: number;
     method: string;
     amount: number;
@@ -27,7 +27,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
      FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.status = 'awaiting_verification' ORDER BY p.id DESC`,
   );
 
-  const recent = all<{
+  const recent = await all<{
     id: number;
     method: string;
     amount: number;
@@ -42,7 +42,7 @@ export default async function AdminPaymentsPage({ searchParams }: { searchParams
      FROM payments p JOIN orders o ON o.id = p.order_id WHERE p.status != 'awaiting_verification' ORDER BY p.id DESC LIMIT 30`,
   );
 
-  const totalPaid = all<{ s: number }>("SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE status = 'paid'")[0]?.s ?? 0;
+  const totalPaid = (await all<{ s: number }>("SELECT COALESCE(SUM(amount), 0) AS s FROM payments WHERE status = 'paid'"))[0]?.s ?? 0;
 
   return (
     <div>

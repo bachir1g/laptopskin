@@ -81,21 +81,21 @@ type DesignRow = {
   category: string;
 };
 
-export function searchAll(query: string, locale: Locale): SearchGroup[] {
+export async function searchAll(query: string, locale: Locale): Promise<SearchGroup[]> {
   const q = query.trim();
   if (q.length < 2) return [];
 
-  const models = all<ModelRow>(
+  const models = await all<ModelRow>(
     `SELECT m.slug, m.name, m.product_number, m.model_identifier, m.aliases, b.name AS brand, b.slug AS brand_slug, s.name AS series
      FROM laptop_models m
      JOIN brands b ON b.id = m.brand_id
      LEFT JOIN laptop_series s ON s.id = m.series_id
      WHERE m.is_active = 1`,
   );
-  const designs = all<DesignRow>(
+  const designs = await all<DesignRow>(
     "SELECT slug, title_fr, title_ar, title_en, category FROM designs WHERE is_active = 1",
   );
-  const brands = all<{ slug: string; name: string }>("SELECT slug, name FROM brands WHERE is_active = 1");
+  const brands = await all<{ slug: string; name: string }>("SELECT slug, name FROM brands WHERE is_active = 1");
 
   const modelHits = models
     .map((m) => {

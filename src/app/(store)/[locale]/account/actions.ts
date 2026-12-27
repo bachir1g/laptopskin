@@ -10,7 +10,7 @@ export async function loginAction(locale: string, formData: FormData) {
   const phone = normalizeAlgerianPhone(String(formData.get("phone") ?? ""));
   const password = String(formData.get("password") ?? "");
   if (!phone || !password) redirect(`/${locale}/account?error=credentials&mode=login`);
-  const user = get<{ id: number; name: string; phone: string; password_hash: string }>(
+  const user = await get<{ id: number; name: string; phone: string; password_hash: string }>(
     "SELECT id, name, phone, password_hash FROM accounts WHERE phone = ?",
     phone,
   );
@@ -28,10 +28,10 @@ export async function registerAction(locale: string, formData: FormData) {
   if (name.length < 2 || !phone || password.length < 8) {
     redirect(`/${locale}/account?error=fields&mode=register`);
   }
-  const existing = get<{ id: number }>("SELECT id FROM accounts WHERE phone = ?", phone);
+  const existing = await get<{ id: number }>("SELECT id FROM accounts WHERE phone = ?", phone);
   if (existing) redirect(`/${locale}/account?error=exists&mode=register`);
-  const res = run("INSERT INTO accounts (name, phone, password_hash) VALUES (?, ?, ?)", name, phone, hashPassword(password));
-  await setCustomerSession(Number(res.lastInsertRowid), name, phone);
+  const res = await get<{ id: number }>("INSERT INTO accounts (name, phone, password_hash) VALUES (?, ?, ?) RETURNING id", name, phone, hashPassword(password));
+  await setCustomerSession(Number(res?.id ?? 0), name, phone);
   redirect(`/${locale}/account`);
 }
 

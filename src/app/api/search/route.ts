@@ -10,7 +10,7 @@ export async function GET(req: NextRequest) {
   const locale = isLocale(rawLocale) ? rawLocale : "ar";
   if (q.trim().length < 2) return NextResponse.json({ groups: [] });
   try {
-    return NextResponse.json({ groups: searchAll(q, locale) });
+    return NextResponse.json({ groups: await searchAll(q, locale) });
   } catch {
     return NextResponse.json({ groups: [] }, { status: 500 });
   }

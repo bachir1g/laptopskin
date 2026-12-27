@@ -27,7 +27,7 @@ export default async function FinderPage({
   const locale: Locale = raw;
   const dict = getDictionary(locale);
   const L = (p: string) => `/${locale}${p}`;
-  const finder = getFinderData();
+  const finder = await getFinderData();
 
   return (
     <div className="container-page py-10 md:py-14">

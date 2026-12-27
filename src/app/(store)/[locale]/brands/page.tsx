@@ -19,7 +19,7 @@ export default async function BrandsPage({ params }: { params: Promise<{ locale:
   const locale: Locale = raw;
   const dict = getDictionary(locale);
   const L = (p: string) => `/${locale}${p}`;
-  const brands = getFinderData();
+  const brands = await getFinderData();
   const totalModels = brands.reduce((n, b) => n + b.models.length, 0);
 
   return (

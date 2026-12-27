@@ -1,10 +1,10 @@
-import fs from "node:fs";
 import path from "node:path";
 import { all, get, getSettings, run, tx } from "./db";
 import { normalizeAlgerianPhone } from "./phone";
 import { buildPrintSpec, type TemplateCoverage } from "./print";
 import { randomToken } from "./auth";
 import { CUSTOM_BASE_PRICE } from "./pricing";
+import { mediaExists } from "./media-storage";
 
 export { CUSTOM_BASE_PRICE };
 
@@ -51,8 +51,8 @@ export function privateDir(): string {
   return path.join(process.env.DATA_DIR || path.join(process.cwd(), "storage"), "private");
 }
 
-export function createOrder(input: CreateOrderInput): OrderResult {
-  const settings = getSettings();
+export async function createOrder(input: CreateOrderInput): Promise<OrderResult> {
+  const settings = await getSettings();
 
   const name = (input.name ?? "").trim();
   if (name.length < 2 || name.length > 80) return { ok: false, error: "invalid_name", field: "name" };
@@ -65,7 +65,7 @@ export function createOrder(input: CreateOrderInput): OrderResult {
   const email = (input.email ?? "").trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "invalid_email", field: "email" };
 
-  const wilaya = get<{
+  const wilaya = await get<{
     code: number;
     name_fr: string;
     name_ar: string;
@@ -104,7 +104,7 @@ export function createOrder(input: CreateOrderInput): OrderResult {
   if (input.items.length > 15) return { ok: false, error: "too_many_items" };
 
   const coveragePrices = new Map(
-    all<{ coverage: string; price_delta: number }>("SELECT coverage, price_delta FROM coverage_prices").map((c) => [c.coverage, c.price_delta]),
+    (await all<{ coverage: string; price_delta: number }>("SELECT coverage, price_delta FROM coverage_prices")).map((c) => [c.coverage, c.price_delta]),
   );
 
   type PreparedItem = {
@@ -132,19 +132,19 @@ export function createOrder(input: CreateOrderInput): OrderResult {
     const qty = Number(item.quantity);
     if (!Number.isInteger(qty) || qty < 1 || qty > 10) return { ok: false, error: "invalid_quantity" };
 
-    const model = get<{ id: number; name: string; brand: string }>(
+    const model = await get<{ id: number; name: string; brand: string }>(
       `SELECT m.id, m.name, b.name AS brand FROM laptop_models m JOIN brands b ON b.id = m.brand_id WHERE m.id = ? AND m.is_active = 1`,
       item.modelId,
     );
     if (!model) return { ok: false, error: "invalid_model" };
 
-    const template = get<{ id: number; version: string; status: string; source: string | null }>(
+    const template = await get<{ id: number; version: string; status: string; source: string | null }>(
       "SELECT id, version, verification_status AS status, verification_source AS source FROM device_templates WHERE model_id = ? ORDER BY id DESC LIMIT 1",
       model.id,
     );
     if (!template) return { ok: false, error: "model_not_compatible" };
 
-    const coverage = get<TemplateCoverage>(
+    const coverage = await get<TemplateCoverage>(
       `SELECT coverage, is_available, artwork_width_mm, artwork_height_mm, bleed_mm, safe_margin_mm, tolerance_mm
        FROM template_coverages WHERE template_id = ? AND coverage = ?`,
       template.id,
@@ -154,7 +154,7 @@ export function createOrder(input: CreateOrderInput): OrderResult {
       return { ok: false, error: "coverage_unavailable" };
     }
 
-    const material = get<{ id: number; name_fr: string; finish: string; price_delta: number }>(
+    const material = await get<{ id: number; name_fr: string; finish: string; price_delta: number }>(
       "SELECT id, name_fr, finish, price_delta FROM materials WHERE id = ? AND is_active = 1",
       item.materialId,
     );
@@ -166,10 +166,10 @@ export function createOrder(input: CreateOrderInput): OrderResult {
     let designSvg: string | null = null;
     let productId: number | null = null;
     let artworkPath: string | null = null;
-    let customText = (item.customText ?? "").trim().slice(0, 40) || null;
+    const customText = (item.customText ?? "").trim().slice(0, 40) || null;
 
     if (item.kind === "product") {
-      const product = get<{ id: number; design_id: number; base_price: number; title: string; svg: string }>(
+      const product = await get<{ id: number; design_id: number; base_price: number; title: string; svg: string }>(
         `SELECT p.id, p.design_id, p.base_price, d.title_fr AS title, d.svg
          FROM products p JOIN designs d ON d.id = p.design_id
          WHERE p.id = ? AND p.is_active = 1 AND d.is_active = 1`,
@@ -184,8 +184,7 @@ export function createOrder(input: CreateOrderInput): OrderResult {
     } else {
       const raw = item.artworkPath ?? "";
       if (!UPLOAD_PATH_RE.test(raw)) return { ok: false, error: "artwork_missing" };
-      const file = path.join(uploadsDir(), raw.replace(/^uploads\//, ""));
-      if (!fs.existsSync(file)) return { ok: false, error: "artwork_missing" };
+      if (!(await mediaExists(raw))) return { ok: false, error: "artwork_missing" };
       artworkPath = raw;
     }
 
@@ -226,8 +225,8 @@ export function createOrder(input: CreateOrderInput): OrderResult {
   let discount = 0;
   let promoCode: string | null = null;
   if (input.promoCode?.trim()) {
-    const promo = get<{ percent: number }>(
-      "SELECT percent FROM promo_codes WHERE code = ? AND is_active = 1 AND (expires_at IS NULL OR expires_at > datetime('now'))",
+    const promo = await get<{ percent: number }>(
+      "SELECT percent FROM promo_codes WHERE code = ? AND is_active = 1 AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP)",
       input.promoCode.trim().toUpperCase(),
     );
     if (promo) {
@@ -245,13 +244,14 @@ export function createOrder(input: CreateOrderInput): OrderResult {
 
   const total = subtotal - discount + deliveryFee;
   const accessToken = randomToken(20);
-  const reference = nextReference();
+  const reference = await nextReference();
 
-  tx(() => {
-    const res = run(
+  await tx(async (tx) => {
+    const orderRow = await tx.get<{ id: number }>(
       `INSERT INTO orders (reference, access_token, status, payment_method, payment_status, customer_name, phone, phone2, email,
         wilaya_code, commune, address, delivery_method, delivery_note, subtotal, discount, delivery_fee, total, locale, promo_code, account_id)
-       VALUES (?, ?, 'received', ?, 'unpaid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, 'received', ?, 'unpaid', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       RETURNING id`,
       reference,
       accessToken,
       input.paymentMethod,
@@ -272,13 +272,14 @@ export function createOrder(input: CreateOrderInput): OrderResult {
       promoCode,
       input.accountId ?? null,
     );
-    const orderId = Number(res.lastInsertRowid);
+    const orderId = Number(orderRow?.id ?? 0);
 
     for (const item of prepared) {
-      const itemRes = run(
+      const itemRow = await tx.get<{ id: number }>(
         `INSERT INTO order_items (order_id, product_id, design_id, design_title, design_svg, model_id, model_label, template_id,
           coverage, material_id, material_name, unit_price, quantity, custom_text, artwork_path, print_spec, line_total)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         RETURNING id`,
         orderId,
         item.productId,
         item.designId,
@@ -297,9 +298,9 @@ export function createOrder(input: CreateOrderInput): OrderResult {
         item.printSpec,
         item.lineTotal,
       );
-      run(
+      await tx.run(
         "INSERT INTO print_jobs (order_item_id, template_id, coverage, artwork_path, print_spec) VALUES (?, ?, ?, ?, ?)",
-        Number(itemRes.lastInsertRowid),
+        Number(itemRow?.id ?? 0),
         item.templateId,
         item.coverage,
         item.artworkPath,
@@ -307,14 +308,14 @@ export function createOrder(input: CreateOrderInput): OrderResult {
       );
     }
 
-    run(
+    await tx.run(
       "INSERT INTO payments (order_id, method, amount, status) VALUES (?, ?, ?, ?)",
       orderId,
       input.paymentMethod,
       total,
       input.paymentMethod === "cod" ? "unpaid" : "unpaid",
     );
-    run(
+    await tx.run(
       "INSERT INTO order_events (order_id, status, note, actor) VALUES (?, 'received', ?, 'store')",
       orderId,
       input.paymentMethod === "cod" ? "Cash on delivery" : "Manual payment selected",
@@ -324,12 +325,12 @@ export function createOrder(input: CreateOrderInput): OrderResult {
   return { ok: true, reference, accessToken, total };
 }
 
-function nextReference(): string {
+async function nextReference(): Promise<string> {
   const d = new Date();
   const date = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
   for (let i = 0; i < 12; i++) {
     const ref = `LM-${date}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-    if (!get("SELECT id FROM orders WHERE reference = ?", ref)) return ref;
+    if (!(await get("SELECT id FROM orders WHERE reference = ?", ref))) return ref;
   }
   throw new Error("Unable to generate order reference");
 }
@@ -365,14 +366,14 @@ export type OrderRow = {
   updated_at: string;
 };
 
-export function getOrderByReference(reference: string): OrderRow | undefined {
+export async function getOrderByReference(reference: string): Promise<OrderRow | undefined> {
   return get<OrderRow>(
     `SELECT o.*, w.name_fr AS wilaya_name FROM orders o LEFT JOIN wilayas w ON w.code = o.wilaya_code WHERE o.reference = ?`,
     reference,
   );
 }
 
-export function getOrderItems(orderId: number): {
+export async function getOrderItems(orderId: number): Promise<{
   id: number;
   design_title: string;
   design_svg: string | null;
@@ -386,7 +387,7 @@ export function getOrderItems(orderId: number): {
   artwork_path: string | null;
   print_spec: string | null;
   product_id: number | null;
-}[] {
+}[]> {
   return all(
     `SELECT id, design_title, design_svg, model_label, coverage, material_name, unit_price, quantity, line_total, custom_text, artwork_path, print_spec, product_id
      FROM order_items WHERE order_id = ? ORDER BY id`,
@@ -394,11 +395,11 @@ export function getOrderItems(orderId: number): {
   );
 }
 
-export function getOrderEvents(orderId: number): { id: number; status: string; note: string | null; actor: string | null; created_at: string }[] {
+export async function getOrderEvents(orderId: number): Promise<{ id: number; status: string; note: string | null; actor: string | null; created_at: string }[]> {
   return all("SELECT id, status, note, actor, created_at FROM order_events WHERE order_id = ? ORDER BY id", orderId);
 }
 
-export function getOrderPayment(orderId: number): {
+export async function getOrderPayment(orderId: number): Promise<{
   id: number;
   method: string;
   amount: number;
@@ -409,7 +410,7 @@ export function getOrderPayment(orderId: number): {
   verified_by: string | null;
   verified_at: string | null;
   created_at: string;
-} | undefined {
+} | undefined> {
   return get("SELECT * FROM payments WHERE order_id = ? ORDER BY id DESC LIMIT 1", orderId);
 }
 

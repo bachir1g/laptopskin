@@ -1,4 +1,4 @@
-import type { DatabaseSync } from "node:sqlite";
+import type { Db } from "./db";
 import { BRANDS, type CoverageKey } from "./seed-data/catalog";
 import { SOUTHERN_WILAYAS, WILAYAS } from "./seed-data/wilayas";
 import { hashPassword } from "./password";
@@ -15,7 +15,7 @@ export const COVERAGES: { key: CoverageKey; delta: number }[] = [
   { key: "full", delta: 1400 },
 ];
 
-function insertSettings(db: DatabaseSync) {
+async function insertSettings(db: Db) {
   const settings: Record<string, string> = {
     store_name: "Lamsa",
     default_locale: "ar",
@@ -36,81 +36,104 @@ function insertSettings(db: DatabaseSync) {
     company_city: "Alger",
     company_country: "Algérie",
   };
-  const stmt = db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)");
-  for (const [k, v] of Object.entries(settings)) stmt.run(k, v);
+  for (const [k, v] of Object.entries(settings)) {
+    await db.run("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO NOTHING", k, v);
+  }
 }
 
-function insertAdmin(db: DatabaseSync) {
-  const count = (db.prepare("SELECT COUNT(*) AS c FROM admin_users").get() as { c: number }).c;
+async function insertAdmin(db: Db) {
+  const count = (await db.get<{ c: number }>("SELECT COUNT(*) AS c FROM admin_users"))?.c ?? 0;
   if (count > 0) return;
   const adminUser = process.env.ADMIN_USERNAME || "admin";
   const adminPass = process.env.ADMIN_PASSWORD || "admin1234";
-  db.prepare("INSERT INTO admin_users (username, password_hash, role) VALUES (?, ?, 'owner')").run(
+  await db.run(
+    "INSERT INTO admin_users (username, password_hash, role) VALUES (?, ?, 'owner')",
     adminUser,
     hashPassword(adminPass),
   );
 }
 
-function insertAnnouncements(db: DatabaseSync) {
-  const count = (db.prepare("SELECT COUNT(*) AS c FROM announcements").get() as { c: number }).c;
+async function insertAnnouncements(db: Db) {
+  const count = (await db.get<{ c: number }>("SELECT COUNT(*) AS c FROM announcements"))?.c ?? 0;
   if (count > 0) return;
-  db.prepare("INSERT INTO announcements (message_fr, message_ar, message_en, sort) VALUES (?, ?, ?, 1)").run(
+  await db.run(
+    "INSERT INTO announcements (message_fr, message_ar, message_en, sort) VALUES (?, ?, ?, 1)",
     "Livraison vers les wilayas couvertes · Paiement à la livraison possible",
     "توصيل إلى الولايات المتاحة · إمكانية الدفع عند الاستلام",
     "Delivery to covered wilayas · Cash on delivery available",
   );
-  db.prepare("INSERT INTO announcements (message_fr, message_ar, message_en, sort) VALUES (?, ?, ?, 2)").run(
+  await db.run(
+    "INSERT INTO announcements (message_fr, message_ar, message_en, sort) VALUES (?, ?, ?, 2)",
     "Nouveaux designs disponibles chaque semaine",
     "تصاميم جديدة كل أسبوع",
     "New designs every week",
   );
 }
 
-function insertWilayas(db: DatabaseSync) {
-  const insWilaya = db.prepare(
-    "INSERT OR IGNORE INTO wilayas (code, name_fr, name_ar, home_fee, office_fee, eta_min, eta_max) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  );
-  const insCommune = db.prepare("INSERT OR IGNORE INTO communes (wilaya_code, name_fr, name_ar) VALUES (?, ?, ?)");
+async function insertWilayas(db: Db) {
   for (const w of WILAYAS) {
     const south = SOUTHERN_WILAYAS.has(w.code);
-    insWilaya.run(w.code, w.fr, w.ar, south ? 700 : 400, south ? 400 : 250, south ? 4 : 2, south ? 8 : 5);
-    insCommune.run(w.code, w.fr, w.ar);
+    await db.run(
+      "INSERT INTO wilayas (code, name_fr, name_ar, home_fee, office_fee, eta_min, eta_max) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+      w.code,
+      w.fr,
+      w.ar,
+      south ? 700 : 400,
+      south ? 400 : 250,
+      south ? 4 : 2,
+      south ? 8 : 5,
+    );
+    await db.run(
+      "INSERT INTO communes (wilaya_code, name_fr, name_ar) VALUES (?, ?, ?) ON CONFLICT DO NOTHING",
+      w.code,
+      w.fr,
+      w.ar,
+    );
   }
 }
 
-function insertCatalog(db: DatabaseSync) {
-  const insBrand = db.prepare("INSERT OR IGNORE INTO brands (slug, name, name_ar, accent, sort) VALUES (?, ?, ?, ?, ?)");
-  const insSeries = db.prepare("INSERT OR IGNORE INTO laptop_series (brand_id, slug, name, sort) VALUES (?, ?, ?, ?)");
-  const insModel = db.prepare(
-    `INSERT INTO laptop_models
-      (brand_id, series_id, slug, name, product_number, model_identifier, generation, release_year, screen_size, aliases, verification_status, verification_source, verification_date, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  );
-  const insTemplate = db.prepare(
-    `INSERT INTO device_templates
-      (model_id, name, version, lid_width_mm, lid_height_mm, deck_width_mm, deck_height_mm, trackpad_width_mm, trackpad_height_mm, corner_radius_mm, logo_position, camera_position, ports, vents, cut_path_svg, verification_status, verification_source, verified_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  );
-  const insCoverage = db.prepare(
-    `INSERT INTO template_coverages (template_id, coverage, is_available, artwork_width_mm, artwork_height_mm, bleed_mm, safe_margin_mm, tolerance_mm)
-     VALUES (?, ?, ?, ?, ?, 2, 3, 0.5)
-     ON CONFLICT(template_id, coverage) DO NOTHING`,
-  );
+async function insertCatalog(db: Db) {
   const today = new Date().toISOString().slice(0, 10);
 
-  BRANDS.forEach((brand, bIdx) => {
-    insBrand.run(brand.slug, brand.name, brand.nameAr, brand.accent, bIdx);
-    const brandRow = db.prepare("SELECT id FROM brands WHERE slug = ?").get(brand.slug) as { id: number };
+  for (let bIdx = 0; bIdx < BRANDS.length; bIdx++) {
+    const brand = BRANDS[bIdx];
+    await db.run(
+      "INSERT INTO brands (slug, name, name_ar, accent, sort) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING",
+      brand.slug,
+      brand.name,
+      brand.nameAr,
+      brand.accent,
+      bIdx,
+    );
+    const brandRow = await db.get<{ id: number }>("SELECT id FROM brands WHERE slug = ?", brand.slug);
+    if (!brandRow) continue;
+
     const seriesIds = new Map<string, number>();
-    brand.series.forEach((s, i) => {
-      insSeries.run(brandRow.id, s.slug, s.name, i);
-      const row = db.prepare("SELECT id FROM laptop_series WHERE brand_id = ? AND slug = ?").get(brandRow.id, s.slug) as { id: number };
-      seriesIds.set(s.slug, row.id);
-    });
+    for (let i = 0; i < brand.series.length; i++) {
+      const s = brand.series[i];
+      await db.run(
+        "INSERT INTO laptop_series (brand_id, slug, name, sort) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
+        brandRow.id,
+        s.slug,
+        s.name,
+        i,
+      );
+      const row = await db.get<{ id: number }>(
+        "SELECT id FROM laptop_series WHERE brand_id = ? AND slug = ?",
+        brandRow.id,
+        s.slug,
+      );
+      if (row) seriesIds.set(s.slug, row.id);
+    }
+
     for (const m of brand.models) {
-      const existing = db.prepare("SELECT id FROM laptop_models WHERE slug = ?").get(m.slug);
+      const existing = await db.get<{ id: number }>("SELECT id FROM laptop_models WHERE slug = ?", m.slug);
       if (existing) continue;
-      const modelRes = insModel.run(
+      const modelRes = await db.get<{ id: number }>(
+        `INSERT INTO laptop_models
+          (brand_id, series_id, slug, name, product_number, model_identifier, generation, release_year, screen_size, aliases, verification_status, verification_source, verification_date, notes)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         RETURNING id`,
         brandRow.id,
         seriesIds.get(m.series) ?? null,
         m.slug,
@@ -126,12 +149,16 @@ function insertCatalog(db: DatabaseSync) {
         m.template ? today : null,
         m.notes ?? null,
       );
-      const modelId = Number(modelRes.lastInsertRowid);
+      const modelId = Number(modelRes?.id ?? 0);
       const t = m.template;
       if (t) {
         const lidW = t.lid?.[0] ?? null;
         const lidH = t.lid?.[1] ?? null;
-        const templateRes = insTemplate.run(
+        const templateRes = await db.get<{ id: number }>(
+          `INSERT INTO device_templates
+            (model_id, name, version, lid_width_mm, lid_height_mm, deck_width_mm, deck_height_mm, trackpad_width_mm, trackpad_height_mm, corner_radius_mm, logo_position, camera_position, ports, vents, cut_path_svg, verification_status, verification_source, verified_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           RETURNING id`,
           modelId,
           t.name,
           t.version,
@@ -151,10 +178,13 @@ function insertCatalog(db: DatabaseSync) {
           t.source,
           today,
         );
-        const templateId = Number(templateRes.lastInsertRowid);
+        const templateId = Number(templateRes?.id ?? 0);
         for (const cov of t.coverages) {
           const isLid = cov.coverage === "top_lid";
-          insCoverage.run(
+          await db.run(
+            `INSERT INTO template_coverages (template_id, coverage, is_available, artwork_width_mm, artwork_height_mm, bleed_mm, safe_margin_mm, tolerance_mm)
+             VALUES (?, ?, ?, ?, ?, 2, 3, 0.5)
+             ON CONFLICT(template_id, coverage) DO NOTHING`,
             templateId,
             cov.coverage,
             cov.available ? 1 : 0,
@@ -164,19 +194,16 @@ function insertCatalog(db: DatabaseSync) {
         }
       }
     }
-  });
+  }
 }
 
-function insertPricing(db: DatabaseSync) {
-  const stmt = db.prepare("INSERT OR IGNORE INTO coverage_prices (coverage, price_delta) VALUES (?, ?)");
-  for (const c of COVERAGES) stmt.run(c.key, c.delta);
+async function insertPricing(db: Db) {
+  for (const c of COVERAGES) {
+    await db.run("INSERT INTO coverage_prices (coverage, price_delta) VALUES (?, ?) ON CONFLICT DO NOTHING", c.key, c.delta);
+  }
 }
 
-function insertMaterials(db: DatabaseSync) {
-  const insMaterial = db.prepare(
-    `INSERT OR IGNORE INTO materials (slug, name_fr, name_ar, name_en, finish, description_fr, description_ar, description_en, price_delta, sort)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  );
+async function insertMaterials(db: Db) {
   const materials: [string, string, string, string, string, string, string, string, number][] = [
     [
       "matte",
@@ -256,36 +283,41 @@ function insertMaterials(db: DatabaseSync) {
       150,
     ],
   ];
-  materials.forEach((m, i) => insMaterial.run(...m, i));
-}
-
-function insertPromo(db: DatabaseSync) {
-  db.prepare("INSERT OR IGNORE INTO promo_codes (code, percent) VALUES (?, ?)").run("LAMSA10", 10);
-}
-
-function stampVersion(db: DatabaseSync) {
-  db.prepare(
-    "INSERT INTO settings (key, value) VALUES ('seed_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-  ).run(String(SEED_VERSION));
-}
-
-export function seedDatabase(db: DatabaseSync) {
-  db.exec("BEGIN");
-  try {
-    insertSettings(db);
-    insertAdmin(db);
-    insertAnnouncements(db);
-    insertWilayas(db);
-    insertCatalog(db);
-    insertPricing(db);
-    insertMaterials(db);
-    insertPromo(db);
-    stampVersion(db);
-    db.exec("COMMIT");
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
+  for (let i = 0; i < materials.length; i++) {
+    const m = materials[i];
+    await db.run(
+      `INSERT INTO materials (slug, name_fr, name_ar, name_en, finish, description_fr, description_ar, description_en, price_delta, sort)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT DO NOTHING`,
+      ...m,
+      i,
+    );
   }
+}
+
+async function insertPromo(db: Db) {
+  await db.run("INSERT INTO promo_codes (code, percent) VALUES (?, ?) ON CONFLICT DO NOTHING", "LAMSA10", 10);
+}
+
+async function stampVersion(db: Db) {
+  await db.run(
+    "INSERT INTO settings (key, value) VALUES ('seed_version', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    String(SEED_VERSION),
+  );
+}
+
+export async function seedDatabase(db: Db) {
+  await db.tx(async (tx) => {
+    await insertSettings(tx);
+    await insertAdmin(tx);
+    await insertAnnouncements(tx);
+    await insertWilayas(tx);
+    await insertCatalog(tx);
+    await insertPricing(tx);
+    await insertMaterials(tx);
+    await insertPromo(tx);
+    await stampVersion(tx);
+  });
 }
 
 /**
@@ -293,30 +325,25 @@ export function seedDatabase(db: DatabaseSync) {
  * Order history survives: line snapshots keep their titles/svg, only the live
  * product links are detached so the rows can go.
  */
-function purgeSeededDesigns(db: DatabaseSync) {
-  db.exec("UPDATE order_items SET product_id = NULL WHERE product_id IS NOT NULL");
-  db.exec("UPDATE reviews SET product_id = NULL WHERE product_id IS NOT NULL");
-  db.exec("DELETE FROM design_images");
-  db.exec("DELETE FROM products");
-  db.exec("DELETE FROM designs");
+async function purgeSeededDesigns(db: Db) {
+  await db.run("UPDATE order_items SET product_id = NULL WHERE product_id IS NOT NULL");
+  await db.run("UPDATE reviews SET product_id = NULL WHERE product_id IS NOT NULL");
+  await db.run("DELETE FROM design_images");
+  await db.run("DELETE FROM products");
+  await db.run("DELETE FROM designs");
 }
 
 // Applies new seed data to an existing database without touching orders,
 // customer data or values an administrator has edited.
-export function applySeedUpdates(db: DatabaseSync) {
-  db.exec("BEGIN");
-  try {
-    insertSettings(db);
-    insertWilayas(db);
-    insertCatalog(db);
-    insertPricing(db);
-    insertMaterials(db);
-    purgeSeededDesigns(db);
-    insertPromo(db);
-    stampVersion(db);
-    db.exec("COMMIT");
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
-  }
+export async function applySeedUpdates(db: Db) {
+  await db.tx(async (tx) => {
+    await insertSettings(tx);
+    await insertWilayas(tx);
+    await insertCatalog(tx);
+    await insertPricing(tx);
+    await insertMaterials(tx);
+    await purgeSeededDesigns(tx);
+    await insertPromo(tx);
+    await stampVersion(tx);
+  });
 }

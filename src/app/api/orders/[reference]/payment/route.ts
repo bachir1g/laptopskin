@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "node:fs";
-import path from "node:path";
-import { getOrderByReference, getOrderPayment, privateDir } from "@/lib/orders";
+import { getOrderByReference, getOrderPayment } from "@/lib/orders";
+import { putPrivate } from "@/lib/media-storage";
 import { getAdminSession } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
 import { clientIp, jsonError, sameOrigin } from "@/lib/api";
@@ -14,7 +13,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ref
   if (!rateLimit(`pay:${clientIp(req)}`, 10, 60 * 60 * 1000)) return jsonError(429, "too_many_attempts");
 
   const { reference } = await params;
-  const order = getOrderByReference(reference);
+  const order = await getOrderByReference(reference);
   if (!order) return jsonError(404, "not_found");
 
   const form = await req.formData();
@@ -22,7 +21,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ref
   const admin = await getAdminSession();
   if (!admin && access !== order.access_token) return jsonError(403, "forbidden");
 
-  const payment = getOrderPayment(order.id);
+  const payment = await getOrderPayment(order.id);
   if (!payment || (payment.method !== "baridimob" && payment.method !== "ccp")) return jsonError(400, "invalid_payment");
   if (payment.status !== "unpaid" && payment.status !== "awaiting_verification") return jsonError(400, "invalid_status");
 
@@ -36,20 +35,19 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ref
     const ext = file.type === "image/png" ? "png" : file.type === "image/jpeg" ? "jpg" : file.type === "application/pdf" ? "pdf" : null;
     if (!ext) return jsonError(400, "unsupported_type");
     const buffer = Buffer.from(await file.arrayBuffer());
-    fs.mkdirSync(privateDir(), { recursive: true });
     const name = `receipt-${order.id}-${Date.now()}.${ext}`;
-    fs.writeFileSync(path.join(privateDir(), name), buffer);
+    await putPrivate(name, buffer);
     receiptPath = name;
   }
 
-  run(
+  await run(
     "UPDATE payments SET reference = ?, receipt_path = COALESCE(?, receipt_path), status = 'awaiting_verification' WHERE id = ?",
     txRef,
     receiptPath,
     payment.id,
   );
-  run("UPDATE orders SET payment_status = 'awaiting_verification', updated_at = datetime('now') WHERE id = ?", order.id);
-  run(
+  await run("UPDATE orders SET payment_status = 'awaiting_verification', updated_at = CURRENT_TIMESTAMP WHERE id = ?", order.id);
+  await run(
     "INSERT INTO order_events (order_id, status, note, actor) VALUES (?, ?, ?, 'customer')",
     order.id,
     order.status,

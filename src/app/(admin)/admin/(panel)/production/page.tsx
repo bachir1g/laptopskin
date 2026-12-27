@@ -13,7 +13,7 @@ export default async function AdminProductionPage({ searchParams }: { searchPara
   await requireAdmin();
   const { saved, error } = await searchParams;
 
-  const jobs = all<{
+  const jobs = await all<{
     id: number;
     status: string;
     qc_status: string | null;

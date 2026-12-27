@@ -16,9 +16,9 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;
   const dict = getDictionary(locale);
-  const settings = getSettings();
+  const settings = await getSettings();
 
-  const wilayaRows = all<{
+  const wilayaRows = await all<{
     code: number;
     name_fr: string;
     name_ar: string;
@@ -41,9 +41,9 @@ export default async function CheckoutPage({ params }: { params: Promise<{ local
     hasOffice: w.has_office === 1,
   }));
 
-  const communes = all<{ wilaya_code: number; name_fr: string; name_ar: string }>(
+  const communes = (await all<{ wilaya_code: number; name_fr: string; name_ar: string }>(
     "SELECT wilaya_code, name_fr, name_ar FROM communes ORDER BY wilaya_code, name_fr",
-  ).map((c) => ({ wilayaCode: c.wilaya_code, name: locale === "ar" ? c.name_ar : c.name_fr }));
+  )).map((c) => ({ wilayaCode: c.wilaya_code, name: locale === "ar" ? c.name_ar : c.name_fr }));
 
   return (
     <div className="container-page py-8 md:py-12">

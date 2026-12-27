@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
   const imagePath = String(body.imagePath ?? "");
   if (imagePath && !/^uploads\/[A-Za-z0-9._-]+$/.test(imagePath)) return jsonError(400, "invalid_file");
 
-  run(
+  await run(
     `INSERT INTO support_requests (name, phone, brand, model, order_reference, message, image_path)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
     name,

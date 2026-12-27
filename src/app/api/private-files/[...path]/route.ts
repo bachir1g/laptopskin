@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "node:fs";
 import path from "node:path";
 import { getAdminSession } from "@/lib/auth";
-import { privateDir } from "@/lib/orders";
+import { getPrivate } from "@/lib/media-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -21,13 +20,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ pat
   const relative = (parts ?? []).join("/");
   if (!/^[A-Za-z0-9._-]+$/.test(relative)) return new NextResponse("Not found", { status: 404 });
 
-  const root = privateDir();
-  const file = path.resolve(root, relative);
-  if (!file.startsWith(path.resolve(root) + path.sep)) return new NextResponse("Not found", { status: 404 });
-  if (!fs.existsSync(file)) return new NextResponse("Not found", { status: 404 });
+  const buffer = await getPrivate(relative);
+  if (!buffer) return new NextResponse("Not found", { status: 404 });
 
-  const ext = path.extname(file).slice(1).toLowerCase();
-  const buffer = fs.readFileSync(file);
+  const ext = path.extname(relative).slice(1).toLowerCase();
   return new NextResponse(new Uint8Array(buffer), {
     headers: {
       "Content-Type": TYPES[ext] ?? "application/octet-stream",

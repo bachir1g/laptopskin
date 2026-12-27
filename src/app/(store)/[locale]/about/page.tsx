@@ -14,7 +14,7 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const dict = getDictionary(locale);
-  const stats = getStoreStats();
+  const stats = await getStoreStats();
   return (
     <ContentPage locale={locale} title={dict.content.aboutTitle} lead={dict.meta.tagline}>
       <p>{dict.content.aboutText}</p>

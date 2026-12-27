@@ -13,7 +13,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
   await requireAdmin();
   const { saved, error } = await searchParams;
 
-  const modelRequests = all<{
+  const modelRequests = await all<{
     id: number;
     brand: string | null;
     model: string | null;
@@ -27,7 +27,7 @@ export default async function AdminRequestsPage({ searchParams }: { searchParams
     created_at: string;
   }>("SELECT * FROM model_requests ORDER BY id DESC LIMIT 100");
 
-  const supportRequests = all<{
+  const supportRequests = await all<{
     id: number;
     name: string;
     phone: string;

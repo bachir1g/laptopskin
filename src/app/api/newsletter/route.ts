@@ -13,6 +13,6 @@ export async function POST(req: NextRequest) {
   const email = String(body?.email ?? "").trim().toLowerCase().slice(0, 120);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError(400, "invalid_email");
 
-  run("INSERT OR IGNORE INTO newsletter (email, locale) VALUES (?, ?)", email, String(body?.locale ?? "ar").slice(0, 5));
+  await run("INSERT INTO newsletter (email, locale) VALUES (?, ?) ON CONFLICT DO NOTHING", email, String(body?.locale ?? "ar").slice(0, 5));
   return NextResponse.json({ ok: true });
 }

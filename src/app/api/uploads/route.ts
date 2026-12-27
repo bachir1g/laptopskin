@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import fs from "node:fs";
-import path from "node:path";
 import { randomBytes } from "node:crypto";
 import { readImageMeta } from "@/lib/image-meta";
 import { clientIp, jsonError, sameOrigin } from "@/lib/api";
 import { rateLimit } from "@/lib/rate-limit";
-import { uploadsDir } from "@/lib/orders";
+import { mediaUrl, putMedia } from "@/lib/media-storage";
 import { isSvgSafe, UPLOAD_ALLOWED, UPLOAD_MAX_SIZE } from "@/lib/upload";
 
 export const dynamic = "force-dynamic";
@@ -32,15 +30,14 @@ export async function POST(req: NextRequest) {
   if (meta.kind === "unknown") return jsonError(400, "unsupported_type");
   if (meta.kind === "svg" && !isSvgSafe(buffer.toString("utf8"))) return jsonError(400, "unsafe_file");
 
-  const dir = uploadsDir();
-  fs.mkdirSync(dir, { recursive: true });
   const name = `${Date.now().toString(36)}-${randomBytes(6).toString("hex")}.${ext}`;
-  fs.writeFileSync(path.join(dir, name), buffer);
+  const relPath = `uploads/${name}`;
+  await putMedia(relPath, buffer);
 
   return NextResponse.json({
     ok: true,
-    path: `uploads/${name}`,
-    url: `/api/files/uploads/${name}`,
+    path: relPath,
+    url: mediaUrl(relPath),
     meta,
   });
 }

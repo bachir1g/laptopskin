@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     .filter((s) => /^[a-z0-9-]{1,80}$/.test(s))
     .slice(0, 60);
   if (slugs.length === 0) return NextResponse.json({ items: [] });
-  const items = getProducts({ slugs }).map((p) => ({
+  const items = (await getProducts({ slugs })).map((p) => ({
     slug: p.slug,
     titleFr: p.titleFr,
     titleAr: p.titleAr,

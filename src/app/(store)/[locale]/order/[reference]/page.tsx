@@ -31,7 +31,7 @@ export default async function OrderPage({
   const dict = getDictionary(locale);
   const L = (p: string) => `/${locale}${p}`;
 
-  const order = getOrderByReference(reference);
+  const order = await getOrderByReference(reference);
   if (!order) notFound();
 
   const admin = await getAdminSession();
@@ -54,10 +54,12 @@ export default async function OrderPage({
     );
   }
 
-  const items = getOrderItems(order.id);
-  const events = getOrderEvents(order.id);
-  const payment = getOrderPayment(order.id);
-  const settings = getSettings();
+  const [items, events, payment, settings] = await Promise.all([
+    getOrderItems(order.id),
+    getOrderEvents(order.id),
+    getOrderPayment(order.id),
+    getSettings(),
+  ]);
   const instructions =
     order.payment_method === "baridimob"
       ? settings.payment_baridimob

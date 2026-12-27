@@ -8,7 +8,7 @@ import { ArrowRight, CircleCheck, Info, AlertTriangle, Laptop } from "@/componen
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; brand: string }> }): Promise<Metadata> {
   const { locale, brand } = await params;
-  const data = getFinderData();
+  const data = await getFinderData();
   const b = data.find((x) => x.slug === brand);
   const dict = getDictionary(isLocale(locale) ? locale : "ar");
   return { title: b ? `${b.name} · ${dict.home.brandsTitle}` : dict.home.brandsTitle };
@@ -20,7 +20,7 @@ export default async function BrandPage({ params }: { params: Promise<{ locale: 
   const locale: Locale = raw;
   const dict = getDictionary(locale);
   const L = (p: string) => `/${locale}${p}`;
-  const brand = getFinderData().find((b) => b.slug === brandSlug);
+  const brand = (await getFinderData()).find((b) => b.slug === brandSlug);
   if (!brand) notFound();
 
   return (

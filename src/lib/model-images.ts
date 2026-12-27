@@ -157,26 +157,27 @@ export async function addModelImage(
 
   try {
     let imageId = 0;
-    tx(() => {
+    await tx(async (tx) => {
       const primary =
         input.makePrimary === true ||
-        get<{ c: number }>(
+        (await tx.get<{ c: number }>(
           "SELECT COUNT(*) AS c FROM model_images WHERE model_id = ? AND is_active = 1",
           input.modelId,
-        )?.c === 0;
+        ))?.c === 0;
 
-      if (primary) run("UPDATE model_images SET is_primary = 0 WHERE model_id = ?", input.modelId);
+      if (primary) await tx.run("UPDATE model_images SET is_primary = 0 WHERE model_id = ?", input.modelId);
 
       const nextSort =
-        (get<{ s: number | null }>(
+        ((await tx.get<{ s: number | null }>(
           "SELECT MAX(sort) AS s FROM model_images WHERE model_id = ?",
           input.modelId,
-        )?.s ?? -1) + 1;
+        ))?.s ?? -1) + 1;
 
-      const res = run(
+      const res = await tx.get<{ id: number }>(
         `INSERT INTO model_images
            (model_id, kind, angle, path, thumb_path, width, height, bytes, alt, sort, is_primary)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         RETURNING id`,
         input.modelId,
         input.kind,
         input.angle,
@@ -189,7 +190,7 @@ export async function addModelImage(
         nextSort,
         primary ? 1 : 0,
       );
-      imageId = Number(res.lastInsertRowid);
+      imageId = Number(res?.id ?? 0);
     });
     return { ok: true, imageId };
   } catch {
@@ -199,11 +200,11 @@ export async function addModelImage(
   }
 }
 
-export function getModelImage(id: number): ModelImageRow | undefined {
+export async function getModelImage(id: number): Promise<ModelImageRow | undefined> {
   return get<ModelImageRow>("SELECT * FROM model_images WHERE id = ?", id);
 }
 
-export function getModelImages(modelId: number): ModelImageRow[] {
+export async function getModelImages(modelId: number): Promise<ModelImageRow[]> {
   return all<ModelImageRow>(
     `SELECT * FROM model_images WHERE model_id = ? AND is_active = 1 ORDER BY is_primary DESC, sort ASC, id ASC`,
     modelId,
@@ -211,14 +212,14 @@ export function getModelImages(modelId: number): ModelImageRow[] {
 }
 
 /** Up to `limit` images per model (primary first) — used by product page galleries. */
-export function getModelGalleryMap(
+export async function getModelGalleryMap(
   modelIds: number[],
   limit = 6,
-): Map<number, { src: string; thumb: string; alt: string }[]> {
+): Promise<Map<number, { src: string; thumb: string; alt: string }[]>> {
   const out = new Map<number, { src: string; thumb: string; alt: string }[]>();
   if (modelIds.length === 0) return out;
   const unique = [...new Set(modelIds)];
-  const rows = all<ModelImageRow>(
+  const rows = await all<ModelImageRow>(
     `SELECT * FROM model_images
       WHERE model_id IN (${unique.map(() => "?").join(",")}) AND is_active = 1
       ORDER BY model_id, is_primary DESC, sort ASC, id ASC`,
@@ -238,11 +239,11 @@ export function getModelGalleryMap(
 }
 
 /** Primary image per model id — used by finder/product previews. */
-export function getPrimaryModelImageMap(modelIds: number[]): Map<number, { src: string; thumb: string; alt: string }> {
+export async function getPrimaryModelImageMap(modelIds: number[]): Promise<Map<number, { src: string; thumb: string; alt: string }>> {
   const out = new Map<number, { src: string; thumb: string; alt: string }>();
   if (modelIds.length === 0) return out;
   const unique = [...new Set(modelIds)];
-  const rows = all<ModelImageRow>(
+  const rows = await all<ModelImageRow>(
     `SELECT * FROM model_images
       WHERE model_id IN (${unique.map(() => "?").join(",")}) AND is_active = 1
       ORDER BY is_primary DESC, sort ASC, id ASC`,
@@ -259,36 +260,36 @@ export function getPrimaryModelImageMap(modelIds: number[]): Map<number, { src: 
   return out;
 }
 
-export function deleteModelImage(id: number): boolean {
-  const row = getModelImage(id);
+export async function deleteModelImage(id: number): Promise<boolean> {
+  const row = await getModelImage(id);
   if (!row) return false;
 
-  run("DELETE FROM model_images WHERE id = ?", id);
+  await run("DELETE FROM model_images WHERE id = ?", id);
 
-  const remaining = getModelImages(row.model_id);
+  const remaining = await getModelImages(row.model_id);
   if (row.is_primary && remaining.length > 0) {
-    run("UPDATE model_images SET is_primary = 1 WHERE id = ?", remaining[0].id);
+    await run("UPDATE model_images SET is_primary = 1 WHERE id = ?", remaining[0].id);
   }
 
-  void deleteMedia(isModelImagePath(row.path) ? row.path : null);
-  void deleteMedia(row.thumb_path && isModelImagePath(row.thumb_path) ? row.thumb_path : null);
+  await deleteMedia(isModelImagePath(row.path) ? row.path : null);
+  await deleteMedia(row.thumb_path && isModelImagePath(row.thumb_path) ? row.thumb_path : null);
   return true;
 }
 
-export function setPrimaryModelImage(id: number): boolean {
-  const row = getModelImage(id);
+export async function setPrimaryModelImage(id: number): Promise<boolean> {
+  const row = await getModelImage(id);
   if (!row || !row.is_active) return false;
-  tx(() => {
-    run("UPDATE model_images SET is_primary = 0 WHERE model_id = ?", row.model_id);
-    run("UPDATE model_images SET is_primary = 1 WHERE id = ?", id);
+  await tx(async (tx) => {
+    await tx.run("UPDATE model_images SET is_primary = 0 WHERE model_id = ?", row.model_id);
+    await tx.run("UPDATE model_images SET is_primary = 1 WHERE id = ?", id);
   });
   return true;
 }
 
-export function moveModelImage(id: number, direction: "up" | "down"): boolean {
-  const row = getModelImage(id);
+export async function moveModelImage(id: number, direction: "up" | "down"): Promise<boolean> {
+  const row = await getModelImage(id);
   if (!row) return false;
-  const siblings = all<ModelImageRow>(
+  const siblings = await all<ModelImageRow>(
     `SELECT * FROM model_images WHERE model_id = ? AND is_active = 1 ORDER BY sort ASC, id ASC`,
     row.model_id,
   );
@@ -296,9 +297,9 @@ export function moveModelImage(id: number, direction: "up" | "down"): boolean {
   if (index < 0) return false;
   const target = direction === "up" ? index - 1 : index + 1;
   if (target < 0 || target >= siblings.length) return false;
-  tx(() => {
-    run("UPDATE model_images SET sort = ? WHERE id = ?", target, siblings[index].id);
-    run("UPDATE model_images SET sort = ? WHERE id = ?", index, siblings[target].id);
+  await tx(async (tx) => {
+    await tx.run("UPDATE model_images SET sort = ? WHERE id = ?", target, siblings[index].id);
+    await tx.run("UPDATE model_images SET sort = ? WHERE id = ?", index, siblings[target].id);
   });
   return true;
 }
@@ -310,8 +311,8 @@ export type ModelImagePatch = {
   sort?: number;
 };
 
-export function updateModelImage(id: number, patch: ModelImagePatch): boolean {
-  const row = getModelImage(id);
+export async function updateModelImage(id: number, patch: ModelImagePatch): Promise<boolean> {
+  const row = await getModelImage(id);
   if (!row) return false;
   const sets: string[] = [];
   const params: (string | number | null)[] = [];
@@ -332,6 +333,6 @@ export function updateModelImage(id: number, patch: ModelImagePatch): boolean {
     params.push(Math.max(0, Math.round(patch.sort)));
   }
   if (sets.length === 0) return true;
-  run(`UPDATE model_images SET ${sets.join(", ")} WHERE id = ?`, ...params, id);
+  await run(`UPDATE model_images SET ${sets.join(", ")} WHERE id = ?`, ...params, id);
   return true;
 }

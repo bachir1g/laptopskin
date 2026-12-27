@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function AdminPanelLayout({ children }: { children: React.ReactNode }) {
   const session = await getAdminSession();
   if (!session || session.kind !== "admin") redirect("/admin/login");
-  const user = get<{ username: string; role: string }>("SELECT username, role FROM admin_users WHERE id = ?", session.id);
+  const user = await await get<{ username: string; role: string }>("SELECT username, role FROM admin_users WHERE id = ?", session.id);
   if (!user) redirect("/admin/login");
 
   return (

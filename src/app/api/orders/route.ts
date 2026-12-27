@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
 
   const session = await getCustomerSession();
 
-  const result = createOrder({
+  const result = await createOrder({
     name: String(body.name ?? ""),
     phone: String(body.phone ?? ""),
     phone2: body.phone2 ? String(body.phone2) : undefined,

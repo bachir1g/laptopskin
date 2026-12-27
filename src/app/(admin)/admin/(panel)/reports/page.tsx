@@ -8,20 +8,20 @@ export const dynamic = "force-dynamic";
 export default async function AdminReportsPage() {
   await requireAdmin();
 
-  const paidRevenue = get<{ s: number; c: number }>("SELECT COALESCE(SUM(amount),0) AS s, COUNT(*) AS c FROM payments WHERE status = 'paid'") ?? { s: 0, c: 0 };
-  const orderTotals = get<{ s: number; c: number }>("SELECT COALESCE(SUM(total),0) AS s, COUNT(*) AS c FROM orders WHERE status != 'cancelled'") ?? { s: 0, c: 0 };
-  const cancelled = get<{ c: number }>("SELECT COUNT(*) AS c FROM orders WHERE status = 'cancelled'")?.c ?? 0;
-  const pendingPay = get<{ c: number; s: number }>("SELECT COUNT(*) AS c, COALESCE(SUM(amount),0) AS s FROM payments WHERE status = 'awaiting_verification'") ?? { c: 0, s: 0 };
+  const paidRevenue = await get<{ s: number; c: number }>("SELECT COALESCE(SUM(amount),0) AS s, COUNT(*) AS c FROM payments WHERE status = 'paid'") ?? { s: 0, c: 0 };
+  const orderTotals = await get<{ s: number; c: number }>("SELECT COALESCE(SUM(total),0) AS s, COUNT(*) AS c FROM orders WHERE status != 'cancelled'") ?? { s: 0, c: 0 };
+  const cancelled = (await get<{ c: number }>("SELECT COUNT(*) AS c FROM orders WHERE status = 'cancelled'"))?.c ?? 0;
+  const pendingPay = await get<{ c: number; s: number }>("SELECT COUNT(*) AS c, COALESCE(SUM(amount),0) AS s FROM payments WHERE status = 'awaiting_verification'") ?? { c: 0, s: 0 };
 
-  const byStatus = all<{ status: string; c: number }>("SELECT status, COUNT(*) AS c FROM orders GROUP BY status ORDER BY c DESC");
-  const byDay = all<{ d: string; c: number; t: number }>(
-    "SELECT date(created_at) AS d, COUNT(*) AS c, SUM(total) AS t FROM orders GROUP BY d ORDER BY d DESC LIMIT 14",
+  const byStatus = await all<{ status: string; c: number }>("SELECT status, COUNT(*) AS c FROM orders GROUP BY status ORDER BY c DESC");
+  const byDay = await all<{ d: string; c: number; t: number }>(
+    "SELECT substr(created_at, 1, 10) AS d, COUNT(*) AS c, SUM(total) AS t FROM orders GROUP BY d ORDER BY d DESC LIMIT 14",
   );
-  const topModels = all<{ model_label: string; c: number }>("SELECT model_label, COUNT(*) AS c FROM order_items GROUP BY model_label ORDER BY c DESC LIMIT 8");
-  const topDesigns = all<{ design_title: string; q: number; t: number }>(
+  const topModels = await all<{ model_label: string; c: number }>("SELECT model_label, COUNT(*) AS c FROM order_items GROUP BY model_label ORDER BY c DESC LIMIT 8");
+  const topDesigns = await all<{ design_title: string; q: number; t: number }>(
     "SELECT design_title, SUM(quantity) AS q, SUM(line_total) AS t FROM order_items GROUP BY design_title ORDER BY q DESC LIMIT 8",
   );
-  const byWilaya = all<{ name: string; c: number }>(
+  const byWilaya = await all<{ name: string; c: number }>(
     "SELECT w.name_fr AS name, COUNT(*) AS c FROM orders o JOIN wilayas w ON w.code = o.wilaya_code GROUP BY w.name_fr ORDER BY c DESC LIMIT 10",
   );
 

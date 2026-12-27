@@ -48,12 +48,14 @@ export default async function ShopPage({
     priceMax: num(take("price_max")),
     modelSlug: take("model"),
   };
-  const { items, total, colors, model, modelCompatible } = getCatalog(filters);
-  const primaryImages = getPrimaryImageMap(items.map((i) => i.slug));
-  const categories = getCategoryCounts();
-  const finder = getFinderData();
-  const quickModels = getQuickModels();
-  const materials = getMaterials();
+  const { items, total, colors, model, modelCompatible } = await getCatalog(filters);
+  const primaryImages = await getPrimaryImageMap(items.map((i) => i.slug));
+  const [categories, finder, quickModels, materials] = await Promise.all([
+    getCategoryCounts(),
+    getFinderData(),
+    getQuickModels(),
+    getMaterials(),
+  ]);
   const defaultMaterial = materials[0];
   const L = (p: string) => `/${locale}${p}`;
 
