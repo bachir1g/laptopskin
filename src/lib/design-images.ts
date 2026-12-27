@@ -27,9 +27,9 @@ const THUMB_QUALITY = 72;
 /** Minimum accepted source dimensions per role. Artwork is what goes to print. */
 const MIN_SOURCE: Record<ImageKind, { w: number; h: number }> = {
   artwork: { w: 1600, h: 1000 },
-  mockup: { w: 900, h: 700 },
-  detail: { w: 700, h: 700 },
-  lifestyle: { w: 900, h: 700 },
+  mockup: { w: 640, h: 440 },
+  detail: { w: 640, h: 440 },
+  lifestyle: { w: 640, h: 440 },
 };
 
 /** Longest edge below this cannot hold 300 DPI on a laptop lid. */
