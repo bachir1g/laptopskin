@@ -86,6 +86,8 @@ export const fr = {
     nature: "Nature & Paysages",
     luxury: "Collection Luxe",
     algerian: "Inspiration Algérienne",
+    comics: "Comics & Super-héros",
+    series: "Séries & Films",
     custom: "Designs Personnalisés",
   },
   nav: {

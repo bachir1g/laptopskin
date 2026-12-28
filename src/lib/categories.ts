@@ -8,6 +8,8 @@ export const CATEGORY_COLORS: Record<string, string> = {
   nature: "#3D5A45",
   luxury: "#C9A227",
   algerian: "#0E7C66",
+  comics: "#D7263D",
+  series: "#2F5D8A",
   custom: "#C6F135",
 };
 

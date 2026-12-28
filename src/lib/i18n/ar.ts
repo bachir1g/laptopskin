@@ -88,6 +88,8 @@ export const ar: Dictionary = {
     nature: "الطبيعة والمناظر",
     luxury: "المجموعة الفاخرة",
     algerian: "إلهام جزائري",
+    comics: "كوميكس وأبطال خارقون",
+    series: "مسلسلات وأفلام",
     custom: "تصاميم مخصصة",
   },
   nav: {

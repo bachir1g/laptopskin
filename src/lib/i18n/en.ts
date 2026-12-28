@@ -88,6 +88,8 @@ export const en: Dictionary = {
     nature: "Nature & Landscapes",
     luxury: "Luxury Collection",
     algerian: "Algerian Inspiration",
+    comics: "Comics & Superheroes",
+    series: "TV & Movies",
     custom: "Custom Designs",
   },
   nav: {
