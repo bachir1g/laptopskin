@@ -16,6 +16,7 @@ import { getPrimaryImageMap } from "@/lib/design-images";
 import { localTitle, categoryLabel, materialName, materialDescription } from "@/lib/localize";
 import { DesignArt } from "@/components/ui/design-visual";
 import { ParallaxStage } from "@/components/ui/parallax-stage";
+import { BannerCarousel, type BannerSlide } from "@/components/store/banner-carousel";
 import { SectionHead } from "@/components/store/section";
 import { FinderWizard } from "@/components/store/finder-wizard";
 import { ProductCard, type ProductCardData, type QuickModel } from "@/components/store/product-card";
@@ -117,6 +118,57 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       isCustom: key === "custom",
     };
   });
+
+  const banners: BannerSlide[] = [
+    {
+      key: "series-films",
+      title: categoryLabel(dict, "series"),
+      href: L("/shop?category=series"),
+      alt: dict.home.bannerAltSeriesFilms,
+      image: "series-films",
+      width: 2048,
+      height: 682,
+    },
+    {
+      key: "series-films-cinema",
+      title: categoryLabel(dict, "series"),
+      href: L("/shop?category=series"),
+      alt: dict.home.bannerAltSeriesCinema,
+      image: "series-films-cinema",
+      width: 2048,
+      height: 683,
+    },
+    {
+      key: "anime-art",
+      title: categoryLabel(dict, "anime"),
+      href: L("/shop?category=anime"),
+      alt: dict.home.bannerAltAnime,
+      image: "anime-art",
+      width: 2048,
+      height: 683,
+    },
+    {
+      key: "gaming-universe",
+      title: categoryLabel(dict, "gaming"),
+      href:
+        (showcaseByCategory.get("gaming")?.count ?? 0) > 0
+          ? L("/shop?category=gaming")
+          : L("/shop?sort=popular"),
+      alt: dict.home.bannerAltGaming,
+      image: "gaming-universe",
+      width: 2048,
+      height: 683,
+    },
+    {
+      key: "nature-paysages",
+      title: categoryLabel(dict, "nature"),
+      href: L("/shop?category=nature"),
+      alt: dict.home.bannerAltNature,
+      image: "nature-paysages",
+      width: 2048,
+      height: 683,
+    },
+  ];
 
   const seen = new Set<number>();
   const trending = [...featured, ...popular, ...newest].filter((p) => {
@@ -235,6 +287,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             ))}
           </div>
         </div>
+      </section>
+
+      {/* FEATURED COLLECTION BANNERS */}
+      <section className="container-page pt-8 md:pt-12">
+        <BannerCarousel
+          banners={banners}
+          label={dict.home.bannersLabel}
+          prevLabel={dict.home.bannerPrev}
+          nextLabel={dict.home.bannerNext}
+        />
       </section>
 
       {/* COLLECTIONS */}
