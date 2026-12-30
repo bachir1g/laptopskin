@@ -114,6 +114,7 @@ export const ar: Dictionary = {
     heroCta1: "اكتشف التصاميم",
     heroCta2: "اختر موديلك",
     heroNote: "توافق حسب الموديل · قص دقيق · صناعة جزائرية",
+    heroVisualAlt: "لابتوب مغطى بكسوة Crimson Cyber-Samurai حمراء وسوداء مع رول الفينيل",
     finderTitle: "ابحث عن لابتوبك",
     finderSubtitle: "اختر الماركة والموديل بالضبط لتظهر لك الكسوات المتاحة.",
     brandsTitle: "حسب الماركة",

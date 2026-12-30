@@ -112,6 +112,7 @@ export const fr = {
     heroCta1: "Découvrir les designs",
     heroCta2: "Choisir mon modèle",
     heroNote: "Compatibilité par modèle · Découpe de précision · Fabriqué en Algérie",
+    heroVisualAlt: "Laptop recouvert d'un skin Crimson Cyber-Samurai rouge et noir, accompagné de son rouleau de vinyle",
     finderTitle: "Trouvez votre laptop",
     finderSubtitle: "Sélectionnez votre marque et votre modèle exact pour voir les skins disponibles.",
     brandsTitle: "Par marque",

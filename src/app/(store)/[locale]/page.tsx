@@ -15,7 +15,6 @@ import { formatDZD } from "@/lib/money";
 import { getPrimaryImageMap } from "@/lib/design-images";
 import { localTitle, categoryLabel, materialName, materialDescription } from "@/lib/localize";
 import { DesignArt } from "@/components/ui/design-visual";
-import { LaptopHero } from "@/components/ui/laptop-hero";
 import { ParallaxStage } from "@/components/ui/parallax-stage";
 import { SectionHead } from "@/components/store/section";
 import { FinderWizard } from "@/components/store/finder-wizard";
@@ -105,9 +104,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   });
 
   const whyIcons = [Laptop, Scissors, CircleCheck, Globe, Truck];
-  const heroTitle = hero
-    ? localTitle({ titleFr: hero.titleFr, titleAr: hero.titleAr, titleEn: hero.titleEn }, locale)
-    : dict.home.heroTitle;
 
   const showcaseByCategory = new Map(categoryShowcase.map((c) => [c.category, c]));
   const collections = CATEGORY_KEYS.map((key) => {
@@ -192,16 +188,27 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
 
           <ParallaxStage className="relative">
-            <div aria-hidden="true" className="absolute inset-4 rotate-[3deg] rounded-[34px] border-[1.5px] border-ink bg-lime shadow-[10px_10px_0_#101418]" />
-            <div className="relative overflow-hidden rounded-[34px] border-[1.5px] border-ink bg-cobalt shadow-[10px_10px_0_#101418]">
-              <div aria-hidden="true" className="bg-grid-light absolute inset-0 opacity-80" />
-              <div aria-hidden="true" className="animate-glow absolute -end-16 top-4 size-64 rounded-full bg-lime/45 blur-[80px]" />
-              <div aria-hidden="true" className="absolute -start-16 bottom-0 size-56 rounded-full bg-vermilion/45 blur-[80px]" />
-              <div aria-hidden="true" className="absolute -start-10 top-10 size-40 rotate-12 rounded-full border-[1.5px] border-white/25" />
-              <div aria-hidden="true" className="absolute end-8 bottom-24 size-20 rotate-12 rounded-2xl border-[1.5px] border-white/25 bg-white/5" />
-
-              <div className="parallax-layer relative z-10 pt-4">
-                <LaptopHero svg={hero?.svg ?? EMPTY_HERO_SVG} alt={heroTitle} className="w-full" />
+            <div aria-hidden="true" className="absolute inset-4 rotate-[3deg] rounded-[34px] border-[1.5px] border-ink bg-vermilion shadow-[10px_10px_0_#101418]" />
+            <div className="relative overflow-hidden rounded-[34px] border-[1.5px] border-ink bg-ink shadow-[10px_10px_0_#101418]">
+              <div className="parallax-layer relative aspect-[4/5] w-full lg:scale-[1.06]">
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcSet="/images/hero/crimson-cyber-samurai-540.avif 540w, /images/hero/crimson-cyber-samurai-768.avif 768w, /images/hero/crimson-cyber-samurai-1086.avif 1086w"
+                    sizes="(min-width: 1024px) 46vw, 92vw"
+                  />
+                  <img
+                    src="/images/hero/crimson-cyber-samurai-1086.webp"
+                    srcSet="/images/hero/crimson-cyber-samurai-540.webp 540w, /images/hero/crimson-cyber-samurai-768.webp 768w, /images/hero/crimson-cyber-samurai-1086.webp 1086w"
+                    sizes="(min-width: 1024px) 46vw, 92vw"
+                    alt={dict.home.heroVisualAlt}
+                    width={1086}
+                    height={1448}
+                    fetchPriority="high"
+                    decoding="async"
+                    className="absolute inset-0 size-full object-cover"
+                  />
+                </picture>
               </div>
 
               <div className="absolute end-4 top-4 z-20 flex rotate-2 items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-cream px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink shadow-[3px_3px_0_#101418]">
@@ -212,30 +219,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div className="absolute start-4 top-4 z-20 hidden -rotate-3 items-center gap-1.5 rounded-full border-[1.5px] border-ink bg-lime px-3 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-ink shadow-[3px_3px_0_#101418] sm:flex">
                 <Sparkles size={12} />
                 {stats.designs} {dict.home.statDesigns}
-              </div>
-
-              <div className="relative z-20 -mt-2 px-3 pb-3 md:absolute md:bottom-4 md:start-4 md:mt-0 md:w-[min(86%,280px)] md:p-0">
-                <div className="animate-float">
-                  <div className="rounded-2xl border-[1.5px] border-ink bg-cream p-4 text-ink shadow-[5px_5px_0_#101418]">
-                    <p className="eyebrow text-[9px] text-vermilion">{dict.product.compatibility}</p>
-                    <p className="display-title mt-1 truncate text-[19px]">{heroTitle}</p>
-                    <p className="mt-1 flex items-center gap-1 text-[10.5px] text-muted">
-                      <CircleCheck size={12} className="text-lime-deep" />
-                      {hero ? `${dict.product.provisional} · ${dict.finder.templateVersion} v0.1` : dict.catalog.subtitle}
-                    </p>
-                    <div className="mt-3 flex items-center justify-between gap-2">
-                      <span className="text-[15px] font-bold text-ink">
-                        {hero ? formatDZD(hero.basePrice, locale) : formatDZD(0, locale)}
-                      </span>
-                      <Link
-                        href={hero ? L(`/product/${hero.slug}`) : L("/shop")}
-                        className="rounded-full border-[1.5px] border-ink bg-lime px-3 py-1.5 text-[11px] font-bold text-ink transition-transform hover:scale-105"
-                      >
-                        {dict.common.seeMore}
-                      </Link>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </ParallaxStage>

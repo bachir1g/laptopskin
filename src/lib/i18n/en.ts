@@ -114,6 +114,7 @@ export const en: Dictionary = {
     heroCta1: "Explore designs",
     heroCta2: "Choose my model",
     heroNote: "Per-model compatibility · Precision cutting · Made in Algeria",
+    heroVisualAlt: "Laptop wrapped in a red and black Crimson Cyber-Samurai skin, with its vinyl roll",
     finderTitle: "Find your laptop",
     finderSubtitle: "Pick your brand and exact model to see available skins.",
     brandsTitle: "Shop by brand",
