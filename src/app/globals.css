@@ -376,6 +376,145 @@ body {
   margin-bottom: 1rem;
 }
 
+/* ---------------------------------------------- page paper transition */
+
+.page-paper {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  visibility: hidden;
+  pointer-events: none;
+  perspective: 1700px;
+}
+.page-paper[data-phase="cover"],
+.page-paper[data-phase="reveal"] {
+  visibility: visible;
+  pointer-events: auto;
+}
+.page-paper__sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  background:
+    radial-gradient(120% 90% at 50% -25%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 62%),
+    linear-gradient(180deg, #f8f3e8 0%, #eee6d5 55%, #e0d4bc 100%);
+  box-shadow: inset 0 0 0 1px rgba(16, 20, 24, 0.07);
+  will-change: transform, clip-path, opacity;
+}
+.page-paper__sheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(16, 20, 24, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 20, 24, 0.055) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.page-paper__sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(118deg, transparent 47.4%, rgba(255, 255, 255, 0.8) 48%, rgba(16, 20, 24, 0.09) 48.25%, transparent 49%),
+    linear-gradient(64deg, transparent 63.4%, rgba(16, 20, 24, 0.07) 63.7%, rgba(255, 255, 255, 0.65) 64.05%, transparent 64.8%),
+    radial-gradient(80% 60% at 86% 92%, rgba(16, 20, 24, 0.14), transparent 65%);
+}
+.page-paper__stamp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 9vw, 7rem);
+  letter-spacing: 0.08em;
+  color: rgba(16, 20, 24, 0.09);
+  user-select: none;
+}
+.page-paper[data-phase="cover"] .page-paper__sheet {
+  animation: paperFoldIn 420ms cubic-bezier(0.65, 0, 0.3, 1) both;
+}
+.page-paper[data-phase="reveal"] .page-paper__sheet {
+  animation: paperCrumple 600ms cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+@keyframes paperFoldIn {
+  0% {
+    transform: translate3d(0, 0, 0) rotateX(-90deg);
+    opacity: 0.85;
+  }
+  62% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1.012);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes paperCrumple {
+  0% {
+    clip-path: polygon(0% 0%, 25% 0%, 50% 0%, 75% 0%, 100% 0%, 100% 50%, 100% 100%, 75% 100%, 50% 100%, 25% 100%, 0% 100%, 0% 50%);
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+    opacity: 1;
+  }
+  22% {
+    clip-path: polygon(3% 5%, 26% 1%, 52% 4%, 78% 0%, 97% 6%, 100% 50%, 97% 94%, 74% 98%, 50% 93%, 26% 99%, 3% 95%, 0% 50%);
+    transform: translate3d(0, -1.2%, 0) rotate(-1.4deg) scale(0.99);
+    opacity: 1;
+  }
+  52% {
+    clip-path: polygon(13% 18%, 33% 10%, 55% 17%, 75% 8%, 88% 23%, 87% 49%, 90% 76%, 72% 88%, 53% 78%, 35% 90%, 17% 77%, 9% 47%);
+    transform: translate3d(8%, -4%, 0) rotate(-5deg) scale(0.8);
+    opacity: 1;
+  }
+  80% {
+    clip-path: polygon(55% 40%, 63% 32%, 72% 36%, 80% 45%, 82% 56%, 77% 67%, 68% 73%, 59% 68%, 53% 58%, 51% 50%, 52% 44%, 55% 40%);
+    transform: translate3d(24%, -14%, 0) rotate(-17deg) scale(0.56);
+    opacity: 0.95;
+  }
+  100% {
+    clip-path: polygon(72% 48%, 76% 45%, 80% 48%, 82% 53%, 81% 59%, 78% 63%, 74% 63%, 71% 60%, 69% 56%, 69% 53%, 70% 50%, 72% 48%);
+    transform: translate3d(42%, -22%, 0) rotate(-30deg) scale(0.22);
+    opacity: 0;
+  }
+}
+
+.morph-clone {
+  position: fixed;
+  z-index: 260;
+  overflow: hidden;
+  pointer-events: none;
+  background: #101418;
+  will-change: left, top, width, height;
+}
+.morph-clone__lift {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.morph-clone__lift img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.morph-clone__lift img.is-contain {
+  object-fit: contain;
+  opacity: 0;
+}
+
+html[data-morph="hide"] [data-morph-target] {
+  opacity: 0 !important;
+}
+html[data-morph="show"] [data-morph-target] {
+  opacity: 1;
+  transition: opacity 0.22s ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -390,5 +529,9 @@ body {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+  .page-paper,
+  .morph-clone {
+    display: none;
   }
 }

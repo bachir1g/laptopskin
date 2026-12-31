@@ -9,6 +9,7 @@ import { Header } from "@/components/store/header";
 import { Footer } from "@/components/store/footer";
 import { CartDrawer } from "@/components/store/cart-drawer";
 import { ContactWidget, MobileTabBar } from "@/components/store/contact-widget";
+import { PageTransition } from "@/components/store/page-transition";
 
 type Params = { params: Promise<{ locale: string }> };
 
@@ -116,6 +117,7 @@ export default async function StoreLayout({
         />
         <MobileTabBar locale={locale} dict={dict} />
       </div>
+      <PageTransition />
     </StoreProviders>
   );
 }

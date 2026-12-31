@@ -84,7 +84,7 @@ export function ProductCard({
 
   return (
     <>
-      <article className="group relative flex flex-col">
+      <article className="group relative flex flex-col" data-product-card={product.slug}>
         <div className="ink-card ink-card-hover relative overflow-hidden rounded-[24px]">
           <div
             aria-hidden="true"
@@ -108,6 +108,7 @@ export function ProductCard({
                 <img
                   src={product.image.src}
                   alt={product.image.alt || product.title}
+                  data-product-art
                   className="h-full w-full object-cover"
                   loading="lazy"
                 />

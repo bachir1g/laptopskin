@@ -104,6 +104,7 @@ export function ProductGallery({
                 key={images[active].id}
                 src={images[active].src}
                 alt={images[active].alt || alt}
+                data-morph-target={active === 0 ? slug : undefined}
                 className="max-h-full max-w-full rounded-2xl border-[1.5px] border-ink object-contain shadow-[5px_5px_0_#101418]"
               />
               {images.length > 1 ? (
