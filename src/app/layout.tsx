@@ -4,6 +4,7 @@ import "./globals.css";
 import { inter, cairo } from "@/fonts";
 import { isLocale, isRtl, type Locale } from "@/lib/i18n/config";
 import { getDictionary } from "@/lib/i18n";
+import { PageTransition } from "@/components/store/page-transition";
 
 export const metadata: Metadata = {
   title: { default: "Lamsa", template: "%s · Lamsa" },
@@ -33,6 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {locale === "ar" ? "تخطَّ إلى المحتوى" : locale === "fr" ? "Aller au contenu" : "Skip to content"}
         </a>
         {children}
+        <PageTransition />
         <span className="sr-only">{dict.meta.siteName}</span>
       </body>
     </html>

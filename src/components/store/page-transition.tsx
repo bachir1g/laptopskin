@@ -10,6 +10,7 @@ const MAX_WAIT_MS = 2600;
 const TARGET_WAIT_MS = 1100;
 const TARGET_POLL_MS = 32;
 const PRODUCT_PATH_RE = /^\/[^/]+\/product\/([^/?#]+)\/?$/;
+const STOREFRONT_PATH_RE = /^\/(ar|fr|en)(\/|$)/;
 
 type Rect = { left: number; top: number; width: number; height: number };
 type Morph = { slug: string; src: string; rect: Rect };
@@ -319,6 +320,7 @@ export function PageTransition() {
         return;
       }
       if (url.origin !== window.location.origin) return;
+      if (!STOREFRONT_PATH_RE.test(url.pathname) || !STOREFRONT_PATH_RE.test(window.location.pathname)) return;
       if (url.pathname === window.location.pathname && url.search === window.location.search) return;
 
       if (busyRef.current) {
