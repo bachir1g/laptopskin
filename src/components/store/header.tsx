@@ -112,8 +112,11 @@ export function Header({
         </div>
       ) : null}
 
-      <div className="border-b-[1.5px] border-ink bg-paper/95 backdrop-blur-md">
-        <div className="container-page">
+      <div className="nav-glass relative border-b-[1.5px] border-ink">
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          <span className="nav-glass-sheen absolute inset-y-0 left-0 w-1/3" />
+        </span>
+        <div className="container-page relative z-10">
           <div className="flex h-16 items-center gap-3 md:h-[72px] md:gap-6">
             <button
               type="button"
@@ -132,7 +135,7 @@ export function Header({
             </div>
 
             <div className="ms-auto flex items-center gap-0.5 md:gap-1">
-              <div className="hidden items-center gap-1 pe-2 text-[11.5px] font-semibold tracking-wide text-muted lg:flex">
+              <div className="hidden items-center gap-1 pe-2 text-[11.5px] font-semibold tracking-wide text-ink/70 lg:flex">
                 {localeTargets.map((t, i) => (
                   <span key={t.code} className="flex items-center gap-1">
                     {i > 0 ? <span className="text-ink/20">/</span> : null}
@@ -194,7 +197,7 @@ export function Header({
           </div>
         </div>
 
-        <div className="hidden border-t border-ink/10 lg:block" onMouseLeave={scheduleClose}>
+        <div className="relative z-10 hidden border-t border-ink/10 lg:block" onMouseLeave={scheduleClose}>
           <div className="container-page">
             <nav aria-label="Main" className="flex h-11 items-center gap-1">
               {navLinks.map((item) =>
@@ -226,7 +229,7 @@ export function Header({
                   </Link>
                 ),
               )}
-              <span className="ms-auto flex items-center gap-1.5 text-[11.5px] font-medium text-muted">
+              <span className="ms-auto flex items-center gap-1.5 text-[11.5px] font-medium text-ink/70">
                 <MapPin size={13} />
                 {dict.footer.deliveryNote}
               </span>
